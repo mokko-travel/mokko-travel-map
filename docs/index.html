@@ -710,6 +710,8 @@ async function load(){
   let raf = 0, curK = 1, vel = [0, 0], last = null;
   const mainEl = document.querySelector('main');
   zoom = d3.zoom().scaleExtent([1.5, 2000])
+    .constrain(t => { const w = 1000 * t.k;
+      return d3.zoomIdentity.translate(((t.x % w) + w) % w - w / 2, t.y).scale(t.k); })
     // while the map is still scrolling into view on a phone, touches are left to the page (one finger scrolls it);
     // a two-finger pinch is handled just below
     .filter(e => e.type.startsWith('touch') && mainEl.classList.contains('maplock') ? false : (!e.ctrlKey || e.type === 'wheel') && !e.button)
@@ -717,10 +719,6 @@ async function load(){
     // moving the map yourself ends the "current location" mode
     .on('start', e => { vel = [0, 0]; last = null; if (e.sourceEvent) { byUser = true; if (st.me) clearMe(); } })
     .on('zoom', e => { let t = e.transform;
-      const w = 1000 * t.k;
-      if (!window._wrap && (t.x > w || t.x < -w)) { window._wrap = true;
-        t = d3.zoomIdentity.translate(t.x + (t.x > w ? -w : w), t.y).scale(t.k);
-        svg.call(zoom.transform, t); window._wrap = false; }
       g.attr('transform', t); curK = t.k; placeSel();
       // remember how fast a one-finger / mouse drag is moving, for the glide after letting go
       const se = e.sourceEvent, now = performance.now();
