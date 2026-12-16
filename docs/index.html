@@ -49,7 +49,7 @@ if (/github\.io$/.test(location.hostname)) {
   const hold = +q.get('hold') || (matchMedia('(prefers-reduced-motion:reduce)').matches ? 600 : 1900);
   const out = () => { op.classList.add('out'); document.documentElement.classList.remove('op-on');
     setTimeout(() => op.remove(), 1100); };
-  const tm = setTimeout(out, hold);
+  const tm = setTimeout(out, hold); setTimeout(() => { op.remove(); document.documentElement.classList.remove('op-on'); }, hold + 1500);
   op.addEventListener('click', () => { clearTimeout(tm); out(); });   // tap to skip
 })();
 </script>
