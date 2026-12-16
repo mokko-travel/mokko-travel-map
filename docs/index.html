@@ -28,7 +28,7 @@ if (/github\.io$/.test(location.hostname)) {
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500&text=mokko%E3%81%AE%E6%97%85%E3%83%9E%E3%83%83%E3%83%97&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="preload" href="places.json?v=202612160524" as="fetch" crossorigin>
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
 <!-- opening ("06 ピンが落ちる"): a pin drops, the title shows over a frosted see-through layer, then it fades
@@ -407,9 +407,9 @@ function render(){
       if (grp && st.openG !== g) return head;
       return head + `<li><button data-id="${p.id}" class="${p.id===st.sel?'on':''}">
       <span class="bar" style="background:${color(p)}"></span>
-      <span class="body"><span class="nm">${esc(p.name)}</span>
+      <span class="body"><span class="nm">${esc(p.name)}<span class="favstar" data-fav="${p.id}">${favs.has(p.id) ? '★' : '☆'}</span></span>
         <span class="meta"><span class="gtag">${esc(p.genre)}</span><span>${esc([p.pref,p.area].filter(Boolean).join(' '))}</span>${shownDate(p) ? `<span class="dt">${shownDate(p)}</span>` : ''}${st.around ? `<span class="km">${p.id === st.around.id ? 'ここ' : p._ak < 1 ? 'すぐ近く' : p._ak.toFixed(p._ak < 10 ? 1 : 0) + 'km'}</span>` : st.me ? `<span class="km">${km(p)}km</span>` : ''}</span></span>
-      <span class="favstar" data-fav="${p.id}">${favs.has(p.id) ? '★' : '☆'}</span><span class="bd">${p.posts.length ? `<span class="b">BLOG ${p.posts.length}</span>` : ''}${p.videos.length ? `<span class="v">▶ ${p.videos.length}</span>` : ''}</span>
+      <span class="bd">${p.posts.length ? `<span class="b">BLOG ${p.posts.length}</span>` : ''}${p.videos.length ? `<span class="v">▶ ${p.videos.length}</span>` : ''}</span>
     </button></li>`; }).join('')
     + (!grp && L.length > st.shown ? `<li class="more"><button id="more">MORE（残り${L.length-st.shown}か所）</button></li>` : '')
     + (L.length ? '' : '<li class="empty">条件に合う場所が見つかりませんでした</li>');
@@ -429,14 +429,14 @@ function open(id, fly){
   $('#card').innerHTML = `<button class="x" aria-label="閉じる">×</button>
     ${imgs.length ? `<div class="cardhero">${imgs.map((u,i) => `<img src="${esc(u)}" alt="" class="${i ? '' : 'on'}" loading="${i ? 'lazy' : 'eager'}" onerror="this.remove()">`).join('')}</div>` : ''}
     <div class="tagline">${esc(p.genre)}${p.tag && p.tag !== p.genre ? '・' + esc(p.tag) : ''}</div>
-    <h2>${esc(p.name)}</h2>
+    <h2>${esc(p.name)}<button class="pfav" type="button" data-fav="${p.id}" aria-label="お気に入り">${favs.has(p.id) ? '★' : '☆'}</button></h2>
     <div class="where">${esc([p.pref,p.area].filter(Boolean).join('　'))}　｜　${conf}</div>
     ${[...p.flags.filter(f => f.includes('km')), p.issue].filter(Boolean).map(f => `<div class="flag">${esc(f)}</div>`).join('')}
     ${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
     ${p.addr || p.info ? `<dl class="info">${p.addr ? `<dt>住所</dt><dd>${esc(p.addr)}</dd>` : ''}${(p.info || []).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
     ${p.checked ? `<div class="checked">${esc(p.checked)}${/^https?:\/\//.test(p.src || "") ? `（<a href="${esc(p.src)}" target="_blank" rel="noopener">出典</a>）` : ''}</div>` : ''}
     <button class="nearby" id="nearby">この周辺のおすすめを見る（${st.around?.n ?? 0}か所）</button>
-    ${p.views ? `<span class="pviews">動画 ${p.views.toLocaleString()}回再生</span>` : ''}<button class="pfav" type="button" data-fav="${p.id}">${favs.has(p.id) ? '★ お気に入り済み' : '☆ お気に入り'}</button><button class="pshare" type="button" data-share="${p.id}">この場所をシェア</button>
+    ${p.views ? `<span class="pviews">動画 ${p.views.toLocaleString()}回再生</span>` : ''}<button class="pshare" type="button" data-share="${p.id}">この場所をシェア</button>
     <a class="gmap" href="${gmap(p)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Googleマップで見る</a>
     <div class="links">
       ${p.videos.length ? '<h3>YOUTUBE</h3>' + p.videos.map(v => `<a class="lk v" href="https://www.youtube.com/${v.s ? 'shorts/' : 'watch?v='}${encodeURIComponent(v.id)}" target="_blank" rel="noopener"><span class="ic">${v.s ? 'SHORT' : '▶'}</span><span>${esc(v.t)}${v.d || v.p ? `<small>${v.d ? fmt(v.d) : esc(v.p)}</small>` : ''}</span></a>`).join('') : ''}
