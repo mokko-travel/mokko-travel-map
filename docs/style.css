@@ -488,18 +488,37 @@ html[lang]:not([lang="ja"]) .card .flag{display:none}  /* internal location note
 body.sv .fclose{display:none!important}
 
 /* 国土地理院の地図を敷いているとき：自前の道路線・県名・町名は隠す（地図画像に描かれているため） */
-:root[data-ms] .roads,:root[data-ms] .labels .pf,:root[data-ms] .labels .city,:root[data-ms] .labels.nm .tw{display:none}
+:root[data-ms]:not([data-ms=city]) .roads,:root[data-ms]:not([data-ms=city]) .labels .pf,:root[data-ms]:not([data-ms=city]) .labels .city,:root[data-ms]:not([data-ms=city]) .labels.nm .tw{display:none}
 .tiles image{image-rendering:auto}
 .gsiattr{display:none;position:absolute;right:8px;bottom:6px;z-index:4;font:400 10px "Zen Kaku Gothic New",sans-serif;color:#333;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px;text-decoration:none}
-:root[data-ms] .gsiattr{display:block}
+:root[data-ms]:not([data-ms=city]) .gsiattr{display:block}
 @media(max-width:900px){.gsiattr{bottom:auto;top:8px;right:auto;left:50%;transform:translateX(-50%)}}
 /* 道路地図などを敷いたとき：地図を白い幕で淡くし、ピンに白いふちを付けて目立たせる */
 .tiles .fog{pointer-events:none;fill:#fff;opacity:.5}
 :root[data-ms=pale] .tiles .fog{opacity:.25}
 :root[data-ms=photo] .tiles .fog{opacity:.3}
-:root[data-ms] .pins circle{stroke:#fff;stroke-width:1.8px}
+:root[data-ms]:not([data-ms=city]) .pins circle{stroke:#fff;stroke-width:1.8px}
 :root[data-ms] .pins circle.sel{stroke:var(--ink)}
 /* イラストの上に重ねる淡色地図：色を混ぜてうっすら見せる */
 .tiles.ill image{opacity:.5;mix-blend-mode:multiply}
 :root.ill .gsiattr{display:block}
 :root.ill .roads,:root.ill .labels .city{display:none}
+
+/* 市町村の地図：境界線と、行った市町村の色塗り（国土数値情報） */
+.munis{display:none}
+:root[data-ms=city] .munis{display:block}
+.munis path{fill:transparent;stroke:light-dark(#b9c0c4,#4b565c);stroke-width:.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
+.munis.far path{stroke:none}
+.munis path.v{fill:light-dark(rgba(194,87,58,.16),rgba(224,122,92,.2))}
+.munis path.v2{fill:light-dark(rgba(194,87,58,.3),rgba(224,122,92,.34))}
+.munis path.v3{fill:light-dark(rgba(194,87,58,.46),rgba(224,122,92,.5))}
+.munis path:hover{stroke:light-dark(#6b767c,#a9b5bb);stroke-width:1px}
+.munis path.on{stroke:var(--video);stroke-width:2.2px;fill:light-dark(rgba(194,87,58,.22),rgba(224,122,92,.28))}
+.ksjattr{display:none;position:absolute;right:8px;bottom:6px;z-index:4;font:400 10px "Zen Kaku Gothic New",sans-serif;color:#333;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px;text-decoration:none}
+:root[data-ms=city] .ksjattr{display:block}
+@media(max-width:900px){.ksjattr{bottom:auto;top:8px;right:auto;left:50%;transform:translateX(-50%)}}
+.mulegend{display:none}
+:root[data-ms=city] .mulegend{display:inline-flex;align-items:center;gap:4px}
+.mulegend i{display:inline-block;width:12px;height:10px;border-radius:2px;background:rgba(194,87,58,.3);border:1px solid rgba(194,87,58,.45)}
+@media(max-width:900px){.ksjattr{top:54px;left:8px;transform:none;white-space:nowrap;font-size:9px}}
+@media(max-width:900px){:root[data-ms=city] .pfchip{top:78px}}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mokkoの旅マップ📍</title>
-<script src="i18n.js?v=12"></script>
+<script src="i18n.js?v=13"></script>
 <meta name="description" content="ブログ「Viaggio～旅～」とYouTube「mokkoの旅チャンネル」で紹介した場所を、ひとつの地図に。キーワードやジャンル、都道府県で絞り込み、ピンを押すとブログ記事と動画へのリンクが開きます。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="mokkoの旅マップ">
@@ -28,7 +28,7 @@ if (/github\.io$/.test(location.hostname)) {
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500&text=mokko%E3%81%AE%E6%97%85%E3%83%9E%E3%83%83%E3%83%97&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="preload" href="places.json?v=202612160524" as="fetch" crossorigin>
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 <!-- opening ("06 ピンが落ちる"): a pin drops, the title shows over a frosted see-through layer, then it fades
@@ -103,9 +103,11 @@ if (/github\.io$/.test(location.hostname)) {
       <button id="msbtn" aria-label="地図の見た目" title="地図の見た目" aria-expanded="false" aria-controls="mspop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
     </div>
     <a class="gsiattr" href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">出典：国土地理院</a>
+    <a class="ksjattr" href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html" target="_blank" rel="noopener">出典：国土数値情報（行政区域データ）を加工</a>
     <div class="mspop" id="mspop" hidden>
       <div class="flbl">地図の見た目</div>
       <button data-ms="simple" aria-pressed="true"><i style="--a:#d7e4e8;--b:#f7f3ea"></i>シンプル</button>
+      <button data-ms="city" aria-pressed="false"><i style="--a:#e9b4a3;--b:#f7f3ea"></i>市町村</button>
       <button data-ms="" aria-pressed="false"><i style="--a:#aad3df;--b:#f2efe9"></i>イラスト</button>
       <button data-ms="std" aria-pressed="false"><i style="--a:#f5c76b;--b:#f8f6f2"></i>道路地図</button>
       <button data-ms="pale" aria-pressed="false"><i style="--a:#dfe6ea;--b:#ffffff"></i>淡色地図</button>
@@ -117,6 +119,7 @@ if (/github\.io$/.test(location.hostname)) {
       <span><i style="background:var(--video)"></i>動画</span>
       <span><i style="background:var(--road1);border-radius:0;height:3px;vertical-align:3px"></i>高速道路</span>
       <span><i style="background:var(--road0);border-radius:0;height:3px;vertical-align:3px"></i>主要道路</span>
+      <span class="mulegend"><i></i>行った市町村</span>
     </div>
     <div class="card" id="card" hidden></div>
     <div class="toast" id="toast" role="status" hidden></div>
@@ -180,6 +183,7 @@ if (/github\.io$/.test(location.hostname)) {
       <div class="flbl">地図の見た目</div>
       <div class="row" id="mstyle" role="group" aria-label="地図の見た目">
         <button class="chip" data-ms="simple" aria-pressed="true"><i style="--a:#d7e4e8;--b:#f7f3ea"></i>シンプル</button>
+        <button class="chip" data-ms="city" aria-pressed="false"><i style="--a:#e9b4a3;--b:#f7f3ea"></i>市町村</button>
         <button class="chip" data-ms="" aria-pressed="false"><i style="--a:#aad3df;--b:#f2efe9"></i>イラスト</button>
         <button class="chip" data-ms="std" aria-pressed="false"><i style="--a:#f5c76b;--b:#f8f6f2"></i>道路地図</button>
         <button class="chip" data-ms="pale" aria-pressed="false"><i style="--a:#dfe6ea;--b:#ffffff"></i>淡色地図</button>
@@ -189,7 +193,7 @@ if (/github\.io$/.test(location.hostname)) {
       // 地図の見た目（色のパターン）。選んだものは次回も使う
       (() => { const r = document.getElementById('mstyle'), pop = document.getElementById('mspop'), btn = document.getElementById('msbtn');
         const set = v => { if (v && v !== 'simple') document.documentElement.dataset.ms = v; else delete document.documentElement.dataset.ms; window.__msSimple = v === 'simple';
-          document.querySelectorAll('#mstyle [data-ms], #mspop [data-ms]').forEach(c => c.setAttribute('aria-pressed', c.dataset.ms === v)); try { localStorage.setItem('tm-ms2', v); } catch (e) {} window.__mapTiles?.(); };
+          document.querySelectorAll('#mstyle [data-ms], #mspop [data-ms]').forEach(c => c.setAttribute('aria-pressed', c.dataset.ms === v)); try { localStorage.setItem('tm-ms2', v); } catch (e) {} window.__munis?.(); window.__mapTiles?.(); };
         let v = 'simple'; try { v = localStorage.getItem('tm-ms2') ?? 'simple'; } catch (e) {}   // 初めての人はシンプルな地図から
         if (!r.querySelector(`[data-ms="${v}"]`)) v = 'simple'; set(v);
         r.addEventListener('click', e => { const b = e.target.closest('[data-ms]'); if (b) set(b.dataset.ms); });
@@ -292,12 +296,13 @@ function stats(){
   const nv = new Set(P.flatMap(p => p.videos.map(x => x.id))).size;
   const np = new Set(P.map(p => p.pref).filter(x => JP.has(x))).size;
   const no = new Set(P.map(p => p.pref).filter(x => x && !JP.has(x))).size;
+  const nm = new Set(P.filter(p => JP.has(p.pref) && p.area).map(p => p.pref + p.area)).size;   // 行った市区町村
   // visited prefectures / countries, shown when pointing at (or tapping) those two numbers
   const cnt = new Map(); P.forEach(p => p.pref && cnt.set(p.pref, (cnt.get(p.pref) || 0) + 1));
   const jpL = [...JP].filter(x => cnt.has(x)), ovL = [...cnt.keys()].filter(x => !JP.has(x)).sort((a,b) => cnt.get(b) - cnt.get(a));
   const pop = (title, L) => `<div class="spop" role="dialog" aria-label="${title}"><p>${title}<small>押すと地図で表示</small></p><ul>${
     L.map(x => `<li><button data-pref="${esc(x)}">${esc(x)}<em>${cnt.get(x)}</em></button></li>`).join('')}</ul></div>`;
-  $('#stats').innerHTML = [[P.length,'か所'],[nb,'ブログ記事'],[nv,'動画'],[np,'都道府県', pop('行った都道府県', jpL)],[no,'海外<i class="lg">の国・地域</i>', pop('行った海外の国・地域', ovL)]]
+  $('#stats').innerHTML = [[P.length,'か所'],[nb,'ブログ記事'],[nv,'動画'],[np,'都道府県', pop('行った都道府県', jpL)],[nm,'市区町村'],[no,'海外<i class="lg">の国・地域</i>', pop('行った海外の国・地域', ovL)]]
     .map(([n,l,pp]) => pp ? `<div class="has-pop" tabindex="0"><b>${n.toLocaleString()}</b><span>${l}<i class="caret">▾</i></span>${pp}</div>` : `<div><b>${n.toLocaleString()}</b><span>${l}</span></div>`).join('');
 }
 // tap toggles the list (phones); choosing a place filters the map and list to it
@@ -346,6 +351,7 @@ const rec = (a,b) => ((a.genre === '旅日記') - (b.genre === '旅日記'))   /
   || (b.posts.length+b.videos.length)-(a.posts.length+a.videos.length) || (dates(b).last||'').localeCompare(dates(a).last||'');
 function aroundOf(F){   // within 10 km, widened until there are a few places to suggest
   const c = st.around; F.forEach(p => p._ak = dist(c, p));
+  if (c.type === 'muni') return F.filter(p => c.ids.has(p.id));
   let r = 10; while (r < 80 && F.filter(p => p._ak <= r).length < 8) r *= 2;
   c.r = r; return F.filter(p => p._ak <= r);
 }
@@ -354,9 +360,10 @@ function render(){
   $('#cnt').textContent = F.length.toLocaleString();
   $('#areabar').hidden = !st.around && !window._areaSaved;
   $('#areaoff').hidden = !st.around; $('#areaundo').hidden = !window._areaSaved;
-  if (st.around) { $('#aname').textContent = `${st.around.label}の周辺のおすすめ`; $('#asub').textContent = `半径${st.around.r}km`; }
+  if (st.around) { const mu = st.around.type === 'muni';
+    $('#aname').textContent = mu ? `${st.around.label}の記録` : `${st.around.label}の周辺のおすすめ`; $('#asub').textContent = mu ? '' : `半径${st.around.r}km`; }
   $('#cnt2').textContent = $('#cnt3').textContent = F.length.toLocaleString();
-  $('#shint').textContent = st.around ? `📍 ${st.around.label}の周辺のおすすめ` : '上に引き出すとリスト';
+  $('#shint').textContent = st.around ? (st.around.type === 'muni' ? `📍 ${st.around.label}の記録` : `📍 ${st.around.label}の周辺のおすすめ`) : '上に引き出すとリスト';
   $('#shint').classList.toggle('on', !!st.around); if (st.around) st.around.n = F.length;
   const tags = [st.q.trim(), st.region, st.pref, st.genre, st.year && st.year + '年'].filter(Boolean);
   $('#sq').textContent = tags.join('・') || '場所・地域・キーワードで検索';
@@ -504,6 +511,7 @@ async function load(){
   topojson.feature(world, world.objects.countries).features.forEach(f => ctryF.set(f.properties.name, f));
   g.append('g').attr('class','jp').selectAll('path').data(prefs).join('path').attr('d', path);
   const tileG = g.append('g').attr('class','tiles');   // 国土地理院の地図画像（道路地図・淡色地図・航空写真）
+  const muniG = g.append('g').attr('class','munis');   // 市区町村の境界（国土数値情報）。「市町村」の地図のときだけ表示
   const line = d3.line(c => proj(c)[0], c => proj(c)[1]);
   const rd = g.append('g').attr('class','roads');
   const rMin = rd.append('path').attr('class','r0').attr('d', roads.filter(r => !r[0]).map(r => line(r[1])).join(''));
@@ -555,7 +563,10 @@ async function load(){
       const pf = here.properties.nam_ja; parts = [T(pf)];
       if (pf === '北海道') { const lc = Math.cos(c[1] * Math.PI / 180), r = HK.reduce((a, h) => { const d = (h[2] - c[1]) ** 2 + ((h[3] - c[0]) * lc) ** 2; return d < a[0] ? [d, h] : a; }, [1e9])[1];
         parts.push(T(r[0]) + '・' + T(r[1])); }
-      if (z > 6) { const lim = (Math.min(W, vh) * .3 / t.k) ** 2; let best = null, bd = 1e18;
+      if (z > 6 && !MU) loadMunis();
+      const inMu = z > 6 && MU?.at(c);
+      if (inMu && inMu.properties.pref === pf) parts.push(T(inMu.properties.name));
+      else if (z > 6) { const lim = (Math.min(W, vh) * .3 / t.k) ** 2; let best = null, bd = 1e18;
         areaPts.forEach(a => { if (a.pref !== pf) return; const [ax, ay] = proj([a.lng, a.lat]), [cx, cy] = t.invert([W / 2, vh / 2]), d = (ax - cx) ** 2 + (ay - cy) ** 2; if (d < bd) { bd = d; best = a; } });
         if (best && bd < lim) parts.push(T(best.name)); } }
     if (!parts.length) { chip.hidden = true; return; }
@@ -580,8 +591,30 @@ async function load(){
     tileG.selectAll('image').filter(d => d[1] === z).raise();
     tileG.selectAll('rect.fog').data(ms === 'ill' ? [] : [0]).join('rect').attr('class', 'fog').attr('x', 0).attr('y', 0).attr('width', 1000).attr('height', 1000).raise(); };   // 地図を淡くしてピンを目立たせる幕
   window.__mapTiles = tiles;
+  // 市区町村の境界：必要になったとき（「市町村」の地図、または大きく拡大したとき）に一度だけ読み込む
+  let MU = null, muLoading = null;
+  const loadMunis = () => muLoading ??= d3.json('munis.json?v=1').then(tp => {
+    const fs = topojson.feature(tp, tp.objects.munis).features;
+    // 形の向きが逆だと地球全体を塗ってしまうので、島ごとに確かめて直す
+    const fix = pl => d3.geoArea({type: 'Polygon', coordinates: pl}) > 2 * Math.PI ? pl.map(r => r.reverse()) : pl;
+    fs.forEach(f => { const g2 = f.geometry; g2.coordinates = g2.type === 'Polygon' ? fix(g2.coordinates) : g2.coordinates.map(fix);
+      f.b = d3.geoBounds(f); f.n = 0; f.ids = new Set(); });
+    const inB = (f, x, y) => x >= f.b[0][0] && x <= f.b[1][0] && y >= f.b[0][1] && y <= f.b[1][1];
+    P.forEach(p => { if (!JP.has(p.pref) || p.lat == null) return;
+      const f = fs.find(f => inB(f, p.lng, p.lat) && d3.geoContains(f, [p.lng, p.lat])); if (f) { f.n++; f.ids.add(p.id); p._mu = f.id; } });
+    MU = {fs, at: c => fs.find(f => inB(f, c[0], c[1]) && d3.geoContains(f, c))};
+    muniG.selectAll('path').data(fs).join('path').attr('d', path)
+      .attr('class', f => f.n >= 6 ? 'v v3' : f.n >= 3 ? 'v v2' : f.n ? 'v' : null)
+      .append('title').text(f => `${f.properties.pref} ${f.properties.name}${f.n ? `（${f.n}か所）` : ''}`);
+    munis(); labels?.(); return MU; }).catch(() => null);
+  const munis = () => { const city = document.documentElement.dataset.ms === 'city';
+    if (city && !MU) { loadMunis(); return; }
+    if (!MU) return;
+    muniG.classed('far', d3.zoomTransform(svg.node()).k < k0 * 1.6);
+    muniG.selectAll('path').classed('on', f => st.around?.type === 'muni' && st.around.code === f.id); };
+  window.__munis = munis;
   labels = () => {
-    placeChip();
+    placeChip(); munis();
     const t = d3.zoomTransform(svg.node()), z = t.k / k0, fs = 12, boxes = [], out = [];
     const free = b => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
     const tryAdd = (d, sx, sy) => {
@@ -712,6 +745,13 @@ async function load(){
     svg.on('click.around', e => {
       if (e.defaultPrevented || e.target.closest('.pins')) return;
       if (!$('#card').hidden) { closeCard(); return; }
+      const mu = document.documentElement.dataset.ms === 'city' && e.target.closest('.munis path');
+      if (mu) {   // 「市町村」の地図で市町村を押すと、その市町村の記録だけを一覧にする
+        const f = d3.select(mu).datum(), c = d3.geoCentroid(f);
+        if (st.around?.type === 'muni' && st.around.code === f.id) { st.around = null; render(); munis(); return; }
+        st.around = {lat: c[1], lng: c[0], label: f.properties.name, code: f.id, ids: f.ids, type: 'muni'}; st.shown = 150;
+        selMk.attr('display', 'none'); render(); munis(); $('#list').scrollTop = 0;
+        if (narrow() && $('#sheet').dataset.s === 'peek') sheet('half'); return; }
       const t = d3.zoomTransform(m); if (t.k < k0 * 2.2) return;
       const [lng, lat] = proj.invert(t.invert(d3.pointer(e, m)));
       st.around = {lat, lng, label: 'タップした場所', type: 'point'}; st.shown = 150;
