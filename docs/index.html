@@ -540,7 +540,7 @@ async function load(){
   // world map repeats sideways (like Google Maps): copies of land + pins shifted one world width
   [-1000, 1000].forEach(dx => {
     ['land', 'jp'].forEach(c => { const n = g.select('.' + c).node().cloneNode(true);
-      n.setAttribute('transform', `translate(${dx},0)`); g.node().insertBefore(n, tileG.node()); });
+      n.setAttribute('transform', `translate(${dx},0)`); g.node().insertBefore(n, g.node().firstChild); });
     const pg = g.append('g').attr('class','pins').attr('transform', `translate(${dx},0)`);
     pg.selectAll('circle').data(P).join('circle')
       .attr('cx', p => proj([p._x,p._y])[0]).attr('cy', p => proj([p._x,p._y])[1]).attr('fill', color)
