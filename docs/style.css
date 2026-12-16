@@ -527,3 +527,7 @@ body.sv .fclose{display:none!important}
 .munis path.pb{fill:none;stroke:var(--pb);stroke-width:1.1px;stroke-dasharray:4 3;pointer-events:none;cursor:auto}
 .munis path.coast{fill:none;stroke:var(--pb);stroke-width:.8px;pointer-events:none;cursor:auto}
 .labels.nm .tw.mu{fill:light-dark(#7d878c,#9aa6ac);font-weight:500}
+
+.favstar{font-size:17px;color:#e8a13a;padding:2px 4px;cursor:pointer}
+.pfav{border:0;background:none;color:#e8a13a;font-size:13px;cursor:pointer;margin-right:10px}
+#favonly[aria-pressed="true"]{color:#e8a13a;font-weight:600}

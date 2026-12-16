@@ -28,7 +28,7 @@ if (/github\.io$/.test(location.hostname)) {
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500&text=mokko%E3%81%AE%E6%97%85%E3%83%9E%E3%83%83%E3%83%97&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="preload" href="places.json?v=202612160524" as="fetch" crossorigin>
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
 <!-- opening ("06 ピンが落ちる"): a pin drops, the title shows over a frosted see-through layer, then it fades
@@ -205,7 +205,7 @@ if (/github\.io$/.test(location.hostname)) {
       </script>
       <button class="fclose" id="fclose" type="button">タップして閉じる<svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
       </div></div>
-      <div class="count"><span><b id="cnt">0</b>か所</span><button id="reset">条件をクリア</button></div>
+      <div class="count"><span><b id="cnt">0</b>か所</span><button id="favonly" aria-pressed="false">☆ お気に入り</button><button id="reset">条件をクリア</button></div>
       <button class="sdone" id="sdone"><b id="cnt3">0</b>か所を地図で見る</button>
     </div>
     <div class="gutter h" id="gH" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="絞り込みとリストの境界。ドラッグか矢印キーで高さを変えられます。ダブルクリックで元に戻ります"></div>
@@ -259,7 +259,9 @@ let MADE = new Set(); fetch('blog/made.json?d=' + new Date().toISOString().slice
 const src = p => p.posts.length && p.videos.length ? 'both' : p.posts.length ? 'blog' : 'video';
 const color = p => `var(--${src(p)})`;
 const ZL = {near: 40, mid: 14, wide: 5};
-const st = {zl: ZL[localStorage.getItem('tm-zl')] ? localStorage.getItem('tm-zl') : 'near', around:null, region:'', q:'', genre:'', pref:'', src:'', sort:'new', year:'', shown:150, sel:null, view:'japan', me:null};
+const st = {zl: ZL[localStorage.getItem('tm-zl')] ? localStorage.getItem('tm-zl') : 'near', around:null, region:'', q:'', genre:'', pref:'', src:'', sort:'new', year:'', shown:150, sel:null, view:'japan', me:null, favOnly:false};
+const favs = new Set(JSON.parse(localStorage.getItem('tm-fav') || '[]'));
+const toggleFav = id => { favs.has(id) ? favs.delete(id) : favs.add(id); localStorage.setItem('tm-fav', JSON.stringify([...favs])); };
 const kmTo = p => { const R = 6371, r = Math.PI/180, a = Math.sin((p.lat-st.me[0])*r/2)**2 + Math.cos(st.me[0]*r)*Math.cos(p.lat*r)*Math.sin((p.lng-st.me[1])*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
 let selP = null;
 const placeSel = () => { if (!selP || !selMk) return;
@@ -341,7 +343,7 @@ const fmt = d => d ? d.replaceAll('-', '.') : '';
 function hay(p){ return p._h ??= [p.name,p.gname,p.addr,p.desc,p.pref,p.area,p.genre,p.tag,...p.posts.map(x=>x.t),...p.videos.map(x=>x.t), window.I18N?.extra(p)].join(' ').toLowerCase(); }
 function filtered(){
   const q = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return P.filter(p => (!st.genre || p.genre === st.genre) && (!st.pref || p.pref === st.pref) && (!st.region || regOf(p.pref) === st.region) && (!st.src || src(p) === st.src) && (!st.year || dates(p).years.has(st.year)) && q.every(w => hay(p).includes(w)));
+  return P.filter(p => (!st.favOnly || favs.has(p.id)) && (!st.genre || p.genre === st.genre) && (!st.pref || p.pref === st.pref) && (!st.region || regOf(p.pref) === st.region) && (!st.src || src(p) === st.src) && (!st.year || dates(p).years.has(st.year)) && q.every(w => hay(p).includes(w)));
 }
 
 // tapping a place (or an empty spot on the zoomed-in map) switches the list to the recommended places around it
@@ -407,7 +409,7 @@ function render(){
       <span class="bar" style="background:${color(p)}"></span>
       <span class="body"><span class="nm">${esc(p.name)}</span>
         <span class="meta"><span class="gtag">${esc(p.genre)}</span><span>${esc([p.pref,p.area].filter(Boolean).join(' '))}</span>${shownDate(p) ? `<span class="dt">${shownDate(p)}</span>` : ''}${st.around ? `<span class="km">${p.id === st.around.id ? 'ここ' : p._ak < 1 ? 'すぐ近く' : p._ak.toFixed(p._ak < 10 ? 1 : 0) + 'km'}</span>` : st.me ? `<span class="km">${km(p)}km</span>` : ''}</span></span>
-      <span class="bd">${p.posts.length ? `<span class="b">BLOG ${p.posts.length}</span>` : ''}${p.videos.length ? `<span class="v">▶ ${p.videos.length}</span>` : ''}</span>
+      <span class="favstar" data-fav="${p.id}">${favs.has(p.id) ? '★' : '☆'}</span><span class="bd">${p.posts.length ? `<span class="b">BLOG ${p.posts.length}</span>` : ''}${p.videos.length ? `<span class="v">▶ ${p.videos.length}</span>` : ''}</span>
     </button></li>`; }).join('')
     + (!grp && L.length > st.shown ? `<li class="more"><button id="more">MORE（残り${L.length-st.shown}か所）</button></li>` : '')
     + (L.length ? '' : '<li class="empty">条件に合う場所が見つかりませんでした</li>');
@@ -434,7 +436,7 @@ function open(id, fly){
     ${p.addr || p.info ? `<dl class="info">${p.addr ? `<dt>住所</dt><dd>${esc(p.addr)}</dd>` : ''}${(p.info || []).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
     ${p.checked ? `<div class="checked">${esc(p.checked)}${/^https?:\/\//.test(p.src || "") ? `（<a href="${esc(p.src)}" target="_blank" rel="noopener">出典</a>）` : ''}</div>` : ''}
     <button class="nearby" id="nearby">この周辺のおすすめを見る（${st.around?.n ?? 0}か所）</button>
-    ${p.views ? `<span class="pviews">動画 ${p.views.toLocaleString()}回再生</span>` : ''}<button class="pshare" type="button" data-share="${p.id}">この場所をシェア</button>
+    ${p.views ? `<span class="pviews">動画 ${p.views.toLocaleString()}回再生</span>` : ''}<button class="pfav" type="button" data-fav="${p.id}">${favs.has(p.id) ? '★ お気に入り済み' : '☆ お気に入り'}</button><button class="pshare" type="button" data-share="${p.id}">この場所をシェア</button>
     <a class="gmap" href="${gmap(p)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Googleマップで見る</a>
     <div class="links">
       ${p.videos.length ? '<h3>YOUTUBE</h3>' + p.videos.map(v => `<a class="lk v" href="https://www.youtube.com/${v.s ? 'shorts/' : 'watch?v='}${encodeURIComponent(v.id)}" target="_blank" rel="noopener"><span class="ic">${v.s ? 'SHORT' : '▶'}</span><span>${esc(v.t)}${v.d || v.p ? `<small>${v.d ? fmt(v.d) : esc(v.p)}</small>` : ''}</span></a>`).join('') : ''}
@@ -810,6 +812,13 @@ $('#sort2').addEventListener('change', e => setSort(e.target.value));
 $('#year').addEventListener('change', e => { st.year = e.target.value; st.shown = 150; render(); $('#list').scrollTop = 0; });
 $('#reset').addEventListener('click', () => { Object.assign(st, {around:null,region:'',q:'',genre:'',pref:'',src:'',sort:'new',year:'',shown:150}); $('#q').value=''; $('#pref').value=''; $('#src').value=''; $('#sort').value='new'; $('#sort2').value='new'; $('#year').value='';
   document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', false)); render(); });
+document.addEventListener('click', e => { const f = e.target.closest('[data-fav]');
+  if (f) { e.stopPropagation(); toggleFav(+f.dataset.fav); render();
+    if (st.sel != null && !$('#card').hidden) open(st.sel, false); } });
+$('#favonly').addEventListener('click', () => { st.favOnly = !st.favOnly;
+  $('#favonly').setAttribute('aria-pressed', st.favOnly);
+  $('#favonly').textContent = st.favOnly ? '★ お気に入り' : '☆ お気に入り';
+  st.around = null; st.shown = 150; render(); $('#list').scrollTop = 0; });
 $('#list').addEventListener('click', e => { const gb = e.target.closest('button[data-group]');
   if (gb) { st.openG = st.openG === gb.dataset.group ? null : gb.dataset.group; render(); return; }
   if (e.target.id === 'more') { st.shown += 150; render(); return; }
