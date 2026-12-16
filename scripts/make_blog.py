@@ -350,6 +350,8 @@ def main():
     print(f'新しく読み込んだ記事 {fetched} 本、失敗 {failed} 本')
     arts = []
     for a in cache.values():
+        # 古い記事の写真は http:// で書かれていて、https のこのサイトでは表示されないので https に直す
+        a['blocks'] = [[k, [re.sub(r'^http://(blog-imgs-\d+\.fc2\.com/)', r'https://\1', u) for u in v]] if k == 'imgs' else [k, v] for k, v in a['blocks']]
         if a['n'] in by_n:
             a['date'] = a.get('date') or dates.get(a['n'], '')
             arts.append(a)
