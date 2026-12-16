@@ -1,7 +1,7 @@
 /* 旅の記録（ブログ記事ページ）の見た目 */
 :root{--bg:#f7f4ee;--paper:#fff;--ink:#2b2724;--mute:#857c72;--line:#e7e1d7;--deep:#4a5a62;--accent:#b8553a;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.8 "Zen Kaku Gothic New",sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.8 "Zen Kaku Gothic New",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 img{display:block;max-width:100%}
 
@@ -19,16 +19,16 @@ img{display:block;max-width:100%}
 .cover{position:relative;min-height:min(72vh,640px);display:flex;align-items:flex-end;background:#3b4148 center/cover no-repeat;color:#fff}
 .cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.62) 100%)}
 .cv{position:relative;width:min(1120px,100%);margin:0 auto;padding:0 clamp(18px,4vw,40px) clamp(28px,5vw,56px)}
-.cover h1{margin:12px 0 0;font:700 clamp(26px,4.4vw,48px)/1.35 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 2px 18px rgba(0,0,0,.35);max-width:880px}
+.cover h1{margin:12px 0 0;font:700 clamp(22px,3.4vw,36px)/1.4 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 2px 18px rgba(0,0,0,.35);max-width:880px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0;font:400 13px/1.4 Jost,"Zen Kaku Gothic New",sans-serif;letter-spacing:.08em}
 .meta .cat{background:var(--accent);color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:.12em}
 
 /* 本文と横の情報 */
 .wrap{width:min(1120px,100%);margin:0 auto;padding:clamp(32px,5vw,64px) clamp(18px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(32px,5vw,64px);align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
-.body{max-width:680px;font-size:17px;line-height:2.05;letter-spacing:.04em}
+.body{max-width:680px;font-size:15px;line-height:1.95;letter-spacing:.04em}
 .body p{margin:0 0 1.5em}
-.body h2{font:700 clamp(20px,2.6vw,26px)/1.5 "Shippori Mincho",serif;letter-spacing:.08em;margin:2.2em 0 .9em;padding-bottom:.4em;border-bottom:1px solid var(--line)}
+.body h2{font:700 clamp(17px,2vw,21px)/1.5 "Shippori Mincho",serif;letter-spacing:.08em;margin:2.2em 0 .9em;padding-bottom:.4em;border-bottom:1px solid var(--line)}
 .body h2:first-child{margin-top:0}
 .body a{color:var(--accent);text-underline-offset:3px}
 .photos{margin:28px 0 30px;display:grid;gap:8px}
@@ -45,7 +45,7 @@ img{display:block;max-width:100%}
 @media(max-width:900px){.side{position:static}}
 .place,.vids{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
 .kicker{margin:0 0 6px;font:500 11px Jost,"Zen Kaku Gothic New";letter-spacing:.22em;color:var(--accent)}
-.place h3{margin:0;font:700 20px/1.4 "Shippori Mincho",serif;letter-spacing:.06em}
+.place h3{margin:0;font:700 17px/1.4 "Shippori Mincho",serif;letter-spacing:.06em}
 .where{margin:2px 0 14px;font-size:13px;color:var(--mute)}
 .mini{position:relative;display:block;height:190px;border-radius:12px;overflow:hidden;background:#e8eef0}
 .mini .tiles{position:absolute;width:768px;display:grid;grid-template-columns:repeat(3,256px)}
@@ -70,14 +70,14 @@ img{display:block;max-width:100%}
 
 /* 近くの記録・前後の記事 */
 .near{width:min(1120px,100%);margin:0 auto;padding:0 clamp(18px,4vw,40px) 40px}
-.sec{font:700 22px "Shippori Mincho",serif;letter-spacing:.08em;margin:0 0 18px}
+.sec{font:700 19px "Shippori Mincho",serif;letter-spacing:.08em;margin:0 0 18px}
 .ncs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 @media(max-width:900px){.ncs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nc{display:grid;gap:4px;text-decoration:none}
 .nc .ph{aspect-ratio:4/3;border-radius:12px;background:#ddd center/cover no-repeat;margin-bottom:6px;transition:transform .3s}
 .nc:hover .ph{transform:scale(1.02)}
 .nc .g{font-size:11px;color:var(--accent);letter-spacing:.1em}
-.nc b{font:700 15px/1.45 "Shippori Mincho",serif}
+.nc b{font:700 14px/1.45 "Shippori Mincho",serif}
 .nc small{font-size:12px;color:var(--mute)}
 .pn{width:min(1120px,100%);margin:0 auto;padding:0 clamp(18px,4vw,40px) 56px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .pn a{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font:700 14px/1.5 "Shippori Mincho",serif}
@@ -87,7 +87,7 @@ img{display:block;max-width:100%}
 /* 一覧ページ */
 .list{width:min(1120px,100%);margin:0 auto;padding:clamp(40px,6vw,80px) clamp(18px,4vw,40px)}
 .lh{text-align:center;margin-bottom:clamp(28px,5vw,56px)}
-.lh h1{margin:0;font:700 clamp(30px,5vw,46px) "Shippori Mincho",serif;letter-spacing:.14em}
+.lh h1{margin:0;font:700 clamp(26px,4vw,38px) "Shippori Mincho",serif;letter-spacing:.14em}
 .lh p:last-child{color:var(--mute);margin:8px 0 0;font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,32px)}
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -97,7 +97,7 @@ img{display:block;max-width:100%}
 .card .ph{aspect-ratio:4/3;background:#ddd center/cover no-repeat}
 .card .tx{display:grid;gap:6px;padding:16px 18px 20px}
 .card .meta{color:var(--mute);font-size:12px}
-.card b{font:700 18px/1.5 "Shippori Mincho",serif;letter-spacing:.04em}
+.card b{font:700 16px/1.5 "Shippori Mincho",serif;letter-spacing:.04em}
 .card small{color:var(--mute);font-size:12px}
 .card .ex{font-size:13px;line-height:1.75;color:#5d564f;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
