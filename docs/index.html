@@ -710,7 +710,7 @@ async function load(){
   let raf = 0, curK = 1, vel = [0, 0], last = null;
   const mainEl = document.querySelector('main');
   zoom = d3.zoom().scaleExtent([1.5, 2000])
-    .constrain(t => { const w = 1000 * t.k;
+    .constrain(t => { if (st.view !== 'world') return t; const w = 1000 * t.k;
       return d3.zoomIdentity.translate(((t.x % w) + w) % w - w / 2, t.y).scale(t.k); })
     // while the map is still scrolling into view on a phone, touches are left to the page (one finger scrolls it);
     // a two-finger pinch is handled just below
