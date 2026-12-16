@@ -102,12 +102,14 @@ def km(a, b):
 
 def minimap(p, z=14):
     """国土地理院の地図画像を3×3枚並べ、場所を中心にした小さな地図を作る。"""
+    if not (20 <= p['lat'] <= 46 and 122 <= p['lng'] <= 154):
+        z = 8   # 海外は国土地理院の細かい地図がないので、広めの地図にする
     n = 2 ** z
     fx = (p['lng'] + 180) / 360 * n
     fy = (1 - math.log(math.tan(math.radians(p['lat'])) + 1 / math.cos(math.radians(p['lat']))) / math.pi) / 2 * n
     tx, ty = int(fx), int(fy)
     px, py = (fx - tx + 1) * 256, (fy - ty + 1) * 256
-    imgs = ''.join(f'<img src="https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{tx + dx}/{ty + dy}.png" alt="" loading="lazy">'
+    imgs = ''.join(f'<img src="https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{tx + dx}/{ty + dy}.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
                    for dy in (-1, 0, 1) for dx in (-1, 0, 1))
     return (f'<a class="mini" href="../index.html#p={p["id"]}" aria-label="{ESC(p["name"])}を旅マップで見る">'
             f'<div class="tiles" style="left:calc(50% - {px:.0f}px);top:calc(50% - {py:.0f}px)">{imgs}</div>'
