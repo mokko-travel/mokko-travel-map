@@ -28,7 +28,7 @@ if (/github\.io$/.test(location.hostname)) {
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500&text=mokko%E3%81%AE%E6%97%85%E3%83%9E%E3%83%83%E3%83%97&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="preload" href="places.json?v=202612160524" as="fetch" crossorigin>
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <!-- opening ("06 ピンが落ちる"): a pin drops, the title shows over a frosted see-through layer, then it fades
@@ -593,7 +593,7 @@ async function load(){
   window.__mapTiles = tiles;
   // 市区町村の境界：必要になったとき（「市町村」の地図、または大きく拡大したとき）に一度だけ読み込む
   let MU = null, muLoading = null;
-  const loadMunis = () => muLoading ??= d3.json('munis.json?v=1').then(tp => {
+  const loadMunis = () => muLoading ??= d3.json('munis.json?v=2').then(tp => {
     const fs = topojson.feature(tp, tp.objects.munis).features;
     // 形の向きが逆だと地球全体を塗ってしまうので、島ごとに確かめて直す
     const fix = pl => d3.geoArea({type: 'Polygon', coordinates: pl}) > 2 * Math.PI ? pl.map(r => r.reverse()) : pl;
@@ -603,15 +603,19 @@ async function load(){
     P.forEach(p => { if (!JP.has(p.pref) || p.lat == null) return;
       const f = fs.find(f => inB(f, p.lng, p.lat) && d3.geoContains(f, [p.lng, p.lat])); if (f) { f.n++; f.ids.add(p.id); p._mu = f.id; } });
     MU = {fs, at: c => fs.find(f => inB(f, c[0], c[1]) && d3.geoContains(f, c))};
-    muniG.selectAll('path').data(fs).join('path').attr('d', path)
-      .attr('class', f => f.n >= 6 ? 'v v3' : f.n >= 3 ? 'v v2' : f.n ? 'v' : null)
+    muniG.selectAll('path.m').data(fs).join('path').attr('d', path)
+      .attr('class', f => 'm' + (f.n >= 6 ? ' v v3' : f.n >= 3 ? ' v v2' : f.n ? ' v' : ''))
       .append('title').text(f => `${f.properties.pref} ${f.properties.name}${f.n ? `（${f.n}か所）` : ''}`);
+    // 県境と海岸線も同じデータから描く（前からある日本地図と線がずれないように）
+    muniG.append('path').attr('class', 'pb').attr('d', path(topojson.mesh(tp, tp.objects.munis, (a, b) => a !== b && a.properties.pref !== b.properties.pref)));
+    muniG.append('path').attr('class', 'coast').attr('d', path(topojson.mesh(tp, tp.objects.munis, (a, b) => a === b)));
+    document.documentElement.classList.add('muok');
     munis(); labels?.(); return MU; }).catch(() => null);
   const munis = () => { const city = document.documentElement.dataset.ms === 'city';
     if (city && !MU) { loadMunis(); return; }
     if (!MU) return;
     muniG.classed('far', d3.zoomTransform(svg.node()).k < k0 * 1.6);
-    muniG.selectAll('path').classed('on', f => st.around?.type === 'muni' && st.around.code === f.id); };
+    muniG.selectAll('path.m').classed('on', f => st.around?.type === 'muni' && st.around.code === f.id); };
   window.__munis = munis;
   labels = () => {
     placeChip(); munis();

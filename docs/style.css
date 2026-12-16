@@ -507,13 +507,13 @@ body.sv .fclose{display:none!important}
 /* 市町村の地図：境界線と、行った市町村の色塗り（国土数値情報） */
 .munis{display:none}
 :root[data-ms=city] .munis{display:block}
-.munis path{fill:transparent;stroke:light-dark(#b9c0c4,#4b565c);stroke-width:.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
-.munis.far path{stroke:none}
-.munis path.v{fill:light-dark(rgba(194,87,58,.16),rgba(224,122,92,.2))}
-.munis path.v2{fill:light-dark(rgba(194,87,58,.3),rgba(224,122,92,.34))}
-.munis path.v3{fill:light-dark(rgba(194,87,58,.46),rgba(224,122,92,.5))}
+.munis path{fill:var(--land);stroke:light-dark(#b9c0c4,#4b565c);stroke-width:.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
+.munis.far path.m{stroke:none}
+.munis path.v{fill:color-mix(in srgb,var(--video) 16%,var(--land))}
+.munis path.v2{fill:color-mix(in srgb,var(--video) 30%,var(--land))}
+.munis path.v3{fill:color-mix(in srgb,var(--video) 46%,var(--land))}
 .munis path:hover{stroke:light-dark(#6b767c,#a9b5bb);stroke-width:1px}
-.munis path.on{stroke:var(--video);stroke-width:2.2px;fill:light-dark(rgba(194,87,58,.22),rgba(224,122,92,.28))}
+.munis path.on{stroke:var(--video);stroke-width:2.2px;fill:color-mix(in srgb,var(--video) 24%,var(--land))}
 .ksjattr{display:none;position:absolute;right:8px;bottom:6px;z-index:4;font:400 10px "Zen Kaku Gothic New",sans-serif;color:#333;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px;text-decoration:none}
 :root[data-ms=city] .ksjattr{display:block}
 @media(max-width:900px){.ksjattr{bottom:auto;top:8px;right:auto;left:50%;transform:translateX(-50%)}}
@@ -522,3 +522,7 @@ body.sv .fclose{display:none!important}
 .mulegend i{display:inline-block;width:12px;height:10px;border-radius:2px;background:rgba(194,87,58,.3);border:1px solid rgba(194,87,58,.45)}
 @media(max-width:900px){.ksjattr{top:54px;left:8px;transform:none;white-space:nowrap;font-size:9px}}
 @media(max-width:900px){:root[data-ms=city] .pfchip{top:78px}}
+
+:root.muok[data-ms=city] .jp{display:none}   /* 市町村の地図では、陸地も県境も国土数値情報の線で描く */
+.munis path.pb{fill:none;stroke:var(--pb);stroke-width:1.1px;stroke-dasharray:4 3;pointer-events:none;cursor:auto}
+.munis path.coast{fill:none;stroke:var(--pb);stroke-width:.8px;pointer-events:none;cursor:auto}
