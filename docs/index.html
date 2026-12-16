@@ -985,7 +985,7 @@ $('#locate').addEventListener('click', () => {
     const {latitude: la, longitude: lo} = pos.coords; st.me = [la, lo]; st.near = true; b.classList.add('on');
     const [x,y] = proj([lo, la]); me.attr('display', null).attr('transform', `translate(${x},${y})`);
     if (!JP_BOX(la, lo) && st.view === 'japan') setView('world', false);
-    const k = Math.max(k0 * 40, d3.zoomTransform(svg.node()).k);
+    const k = Math.max(k0 * 25, d3.zoomTransform(svg.node()).k);
     svg.interrupt().transition().duration(1000).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity.translate(W/2 - x*k, H/2 - y*k).scale(k));
     st.shown = 150; render();
     const n = filtered().filter(p => kmTo(p) < 10).length;
