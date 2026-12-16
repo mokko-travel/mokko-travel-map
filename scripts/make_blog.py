@@ -169,7 +169,7 @@ document.addEventListener('click', e => {
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('lb').hidden = true; document.body.style.overflow = ''; } });
 </script>
-</body>
+<script src="fav.js"></script></body>
 </html>
 '''
 
