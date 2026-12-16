@@ -28,7 +28,7 @@ if (/github\.io$/.test(location.hostname)) {
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500&text=mokko%E3%81%AE%E6%97%85%E3%83%9E%E3%83%83%E3%83%97&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="preload" href="places.json?v=202612160524" as="fetch" crossorigin>
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
 <!-- opening ("06 ピンが落ちる"): a pin drops, the title shows over a frosted see-through layer, then it fades
@@ -603,6 +603,11 @@ async function load(){
     P.forEach(p => { if (!JP.has(p.pref) || p.lat == null) return;
       const f = fs.find(f => inB(f, p.lng, p.lat) && d3.geoContains(f, [p.lng, p.lat])); if (f) { f.n++; f.ids.add(p.id); p._mu = f.id; } });
     MU = {fs, at: c => fs.find(f => inB(f, c[0], c[1]) && d3.geoContains(f, c))};
+    // 地名の文字を置く位置：いちばん大きい島の真ん中。政令市の区は「宮前区」のように区の名前だけにする
+    fs.forEach(f => { const g2 = f.geometry, polys = g2.type === 'Polygon' ? [g2.coordinates] : g2.coordinates;
+      const big = polys.map(c => ({type: 'Polygon', coordinates: c})).sort((a, b) => path.area(b) - path.area(a))[0];
+      [f.lx, f.ly] = path.centroid(big); f.la = path.area(big);
+      f.short = f.properties.name.replace(/^.+市(?=.+区$)/, ''); });
     muniG.selectAll('path.m').data(fs).join('path').attr('d', path)
       .attr('class', f => 'm' + (f.n >= 6 ? ' v v3' : f.n >= 3 ? ' v v2' : f.n ? ' v' : ''))
       .append('title').text(f => `${f.properties.pref} ${f.properties.name}${f.n ? `（${f.n}か所）` : ''}`);
@@ -632,19 +637,33 @@ async function load(){
     CITIES.forEach(c => { if (z <= (c[3] ? 2.2 : 4.5)) return; const [sx, sy] = t.apply(proj([c[2], c[1]])), w = c[0].length * 12 + 6;
       boxes.push([sx - w / 2, sy - 18, sx + w / 2, sy + 3]); });
     // the pins themselves count as taken space, so names don't cover them
+    const vis = z >= 9 ? P.filter(p => visIds.has(p.id)).map(p => { const [x, y] = proj([p._x, p._y]); return {p, x, y, s: t.apply([x, y])}; })
+        .filter(o => o.s[0] > -20 && o.s[0] < W + 20 && o.s[1] > -20 && o.s[1] < H + 20) : [];
+    if (vis.length < 400) vis.forEach(o => boxes.push([o.s[0] - 5, o.s[1] - 5, o.s[0] + 5, o.s[1] + 5]));
+    // 「市町村」の地図では、境界線のデータから全部の市区町村の名前を出す（行った所を先に、次に広い所から）
+    const cityMs = document.documentElement.dataset.ms === 'city' && MU;
+    if (cityMs && z >= 3) {
+      const [vx0, vy0] = t.invert([0, 0]), [vx1, vy1] = t.invert([W, H]);
+      MU.fs.filter(f => f.lx > vx0 && f.lx < vx1 && f.ly > vy0 && f.ly < vy1 && f.la * t.k * t.k > 900)
+        .sort((a, b) => (b.n > 0) - (a.n > 0) || b.la - a.la)
+        .forEach(f => { if (out.length >= 110) return; const [sx, sy] = t.apply([f.lx, f.ly]);
+          // 真ん中が点や他の文字でふさがっていたら、少しずらした所に置く（区域の中に収まる所だけ）
+          for (const [ox, oy] of [[0, 0], [0, -16], [0, 16], [-28, 0], [28, 0], [0, -30], [0, 30]]) {
+            const n1 = out.length, x = (sx + ox - t.x) / t.k, y = (sy + oy - t.y) / t.k;
+            if ((ox || oy) && !d3.geoContains(f, proj.invert([x, y]))) continue;
+            tryAdd({name: f.short, x, y, town: true, mu: true}, sx + ox, sy + oy); if (out.length > n1) break; } });
+    }
     if (z >= 9) {
-      const vis = P.filter(p => visIds.has(p.id)).map(p => { const [x, y] = proj([p._x, p._y]); return {p, x, y, s: t.apply([x, y])}; })
-        .filter(o => o.s[0] > -20 && o.s[0] < W + 20 && o.s[1] > -20 && o.s[1] < H + 20);
       if (vis.length < 400) {
-        vis.forEach(o => boxes.push([o.s[0] - 5, o.s[1] - 5, o.s[0] + 5, o.s[1] + 5]));
+        const n0 = out.length;
         vis.sort((a, b) => rec(a.p, b.p)).slice(0, 120).forEach(o => {
           const nm0 = window.I18N ? I18N.t(o.p.name) : o.p.name, mx = nm0 === o.p.name ? 16 : 26, nm = nm0.length > mx ? nm0.slice(0, mx - 1) + '…' : nm0;
-          if (out.length < 45) tryAdd({name: nm, x: o.x, y: o.y, id: o.p.id}, ...o.s); });
+          if (out.length - n0 < 45) tryAdd({name: nm, x: o.x, y: o.y, id: o.p.id}, ...o.s); });
       }
     }
-    if (z >= 4.5) towns.forEach(d => { if (out.length < 70) tryAdd(d, ...t.apply([d.x, d.y])); });
+    if (!cityMs && z >= 4.5) towns.forEach(d => { if (out.length < 70) tryAdd(d, ...t.apply([d.x, d.y])); });
     lblG.selectAll('text').data(out, d => d.name + d.x).join('text')
-      .attr('class', d => d.town ? 'tw' : 'pl').attr('x', d => d.x).attr('y', d => d.y)
+      .attr('class', d => d.mu ? 'tw mu' : d.town ? 'tw' : 'pl').attr('x', d => d.x).attr('y', d => d.y)
       .attr('dx', d => d.town ? 0 : '.6em').attr('dy', d => d.town ? '-.15em' : '.35em').text(d => d.name);
   };
   me = g.append('g').attr('class','me').attr('display','none');

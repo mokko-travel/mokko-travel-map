@@ -526,3 +526,4 @@ body.sv .fclose{display:none!important}
 :root.muok[data-ms=city] .jp{display:none}   /* 市町村の地図では、陸地も県境も国土数値情報の線で描く */
 .munis path.pb{fill:none;stroke:var(--pb);stroke-width:1.1px;stroke-dasharray:4 3;pointer-events:none;cursor:auto}
 .munis path.coast{fill:none;stroke:var(--pb);stroke-width:.8px;pointer-events:none;cursor:auto}
+.labels.nm .tw.mu{fill:light-dark(#7d878c,#9aa6ac);font-weight:500}
