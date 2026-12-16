@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅の記録｜mokkoの旅マップ</title>
+<meta name="description" content="ブログ「Viaggio～旅～」の旅の記録を、写真と地図で。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="旅の記録｜mokkoの旅マップ">
+<meta property="og:description" content="ブログ「Viaggio～旅～」の旅の記録を、写真と地図で。">
+<meta property="og:image" content="">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script>
+if (/github\.io$/.test(location.hostname)) {
+  const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-PKLLYKHV0E'; document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); };
+  gtag('js', new Date()); gtag('config', 'G-PKLLYKHV0E');
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blog.css?v=10088">
+</head>
+<body>
+<header class="bh">
+  <a class="logo" href="../index.html">MOKKO'S TRAVEL MAP<small>VIAGGIO ～旅～</small></a>
+  <nav>
+    <a href="../index.html">地図</a>
+    <a href="./">記事一覧</a>
+    <a href="https://www.youtube.com/@mokko7632" target="_blank" rel="noopener">YouTube</a>
+    <a class="cta" href="../request.html">ご依頼</a>
+  </nav>
+</header>
+<main class="list">
+  <div class="lh"><p class="kicker">TRAVEL JOURNAL</p><h1>旅の記録</h1><p>ブログ「Viaggio～旅～」の記事を、写真と地図といっしょに。</p></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="場所・地名・キーワードで探す" autocomplete="off">
+    <select id="pf"><option value="">すべての都道府県</option></select>
+    <select id="gn"><option value="">すべてのジャンル</option></select>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="cards" id="cards"></div>
+  <button class="more" id="more" hidden>もっと見る</button>
+</main>
+<script>
+(async () => {
+  const P = await (await fetch('posts.json?v=10088')).json(), $ = id => document.getElementById(id), STEP = 24;
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const PREF = '北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
+  const has = new Set(P.map(p => p.pf)), gs = {};
+  PREF.filter(v => has.has(v)).concat([...has].filter(v => v && !PREF.includes(v))).forEach(v => $('pf').add(new Option(v, v)));
+  P.forEach(p => p.g && (gs[p.g] = (gs[p.g] || 0) + 1));
+  Object.keys(gs).sort((a, b) => gs[b] - gs[a]).forEach(v => $('gn').add(new Option(v, v)));
+  let list = P, shown = 0;
+  const card = p => `<a class="card" href="${p.n}.html"><span class="ph" style="background-image:url('${esc(p.i)}')"></span>
+    <span class="tx"><span class="meta">${p.g ? `<span class="cat">${esc(p.g)}</span>` : ''}<time>${esc((p.d || '').replace(/-/g, '.'))}</time></span>
+    <b>${esc(p.t)}</b><small>${esc([p.pf, p.a].filter(Boolean).join(' '))}</small><span class="ex">${esc(p.x)}</span></span></a>`;
+  const more = () => { $('cards').insertAdjacentHTML('beforeend', list.slice(shown, shown + STEP).map(card).join('')); shown += STEP; $('more').hidden = shown >= list.length; };
+  const run = () => {
+    const q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), pf = $('pf').value, g = $('gn').value;
+    list = P.filter(p => (!pf || p.pf === pf) && (!g || p.g === g) && q.every(w => [p.t, p.pl, p.pf, p.a, p.x].join(' ').toLowerCase().includes(w)));
+    $('count').textContent = list.length + ' 件の記事'; $('cards').innerHTML = ''; shown = 0; more();
+  };
+  let tm; $('q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 200); });
+  $('pf').onchange = $('gn').onchange = run; $('more').onclick = more;
+  new IntersectionObserver(es => es[0].isIntersecting && !$('more').hidden && more(), {rootMargin: '600px'}).observe($('more'));
+  run();
+})();
+</script>
+<footer class="bf">
+  <a class="logo" href="../index.html">MOKKO'S TRAVEL MAP</a>
+  <p>ブログ「Viaggio～旅～」とYouTube「mokkoの旅チャンネル」の旅の記録</p>
+</footer>
+<div class="lb" id="lb" hidden><img alt=""></div>
+<script>
+// 写真を押すと大きく表示／動画は押したときに読み込む（ページを軽くするため）
+document.addEventListener('click', e => {
+  const lb = document.getElementById('lb'), im = e.target.closest('.photos img');
+  if (im) { lb.querySelector('img').src = im.src; lb.hidden = false; document.body.style.overflow = 'hidden'; return; }
+  if (e.target.closest('#lb')) { lb.hidden = true; document.body.style.overflow = ''; return; }
+  const v = e.target.closest('.yt[data-id]');
+  if (v) { e.preventDefault(); v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.dataset.id}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube"></iframe>`; v.removeAttribute('data-id'); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('lb').hidden = true; document.body.style.overflow = ''; } });
+</script>
+</body>
+</html>
