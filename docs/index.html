@@ -45,7 +45,7 @@ if (/github\.io$/.test(location.hostname)) {
   const q = new URLSearchParams(location.search), n = 6;
   try { if (sessionStorage.getItem('tm-op') && !q.has('op')) return; sessionStorage.setItem('tm-op', '1'); } catch (e) {}
   const op = document.getElementById('op'), t = op.querySelector('.op-t');
-  op.hidden = false; op.className = 'op' + n; document.documentElement.classList.add('op-on');
+  op.remove(); return; op.className = 'op' + n; document.documentElement.classList.add('op-on');
   const hold = +q.get('hold') || (matchMedia('(prefers-reduced-motion:reduce)').matches ? 600 : 1900);
   const out = () => { op.classList.add('out'); document.documentElement.classList.remove('op-on');
     setTimeout(() => op.remove(), 1100); };
