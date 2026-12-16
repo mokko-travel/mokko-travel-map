@@ -21,7 +21,7 @@ if (/github\.io$/.test(location.hostname)) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="blog.css?v=10088">
+<link rel="stylesheet" href="blog.css?v=10085">
 </head>
 <body>
 <header class="bh">
@@ -46,7 +46,7 @@ if (/github\.io$/.test(location.hostname)) {
 </main>
 <script>
 (async () => {
-  const P = await (await fetch('posts.json?v=10088')).json(), $ = id => document.getElementById(id), STEP = 24;
+  const P = await (await fetch('posts.json?v=10085')).json(), $ = id => document.getElementById(id), STEP = 24;
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const PREF = '北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
   const has = new Set(P.map(p => p.pf)), gs = {};
