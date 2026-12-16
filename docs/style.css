@@ -509,11 +509,11 @@ body.sv .fclose{display:none!important}
 :root[data-ms=city] .munis{display:block}
 .munis path{fill:var(--land);stroke:light-dark(#b9c0c4,#4b565c);stroke-width:.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
 .munis.far path.m{stroke:none}
-.munis path.v{fill:light-dark(#fbe3ec,#40222f)}
-.munis path.v2{fill:light-dark(#f6b8d0,#5c2f42)}
-.munis path.v3{fill:light-dark(#ef87b3,#8a425f)}
+.munis path.v{fill:light-dark(#f3e8d5,#3d3423)}
+.munis path.v2{fill:light-dark(#e3cda3,#5a4a2c)}
+.munis path.v3{fill:light-dark(#cda96f,#7d6536)}
 .munis path:hover{stroke:light-dark(#6b767c,#a9b5bb);stroke-width:1px}
-.munis path.on{stroke:#e56ba0;stroke-width:2.2px;fill:light-dark(#f9d3e2,#4c2839)}
+.munis path.on{stroke:#b8934f;stroke-width:2.2px;fill:light-dark(#eeddc0,#4a3d26)}
 .ksjattr{display:none;position:absolute;right:8px;bottom:6px;z-index:4;font:400 10px "Zen Kaku Gothic New",sans-serif;color:#333;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px;text-decoration:none}
 :root[data-ms=city] .ksjattr{display:block}
 @media(max-width:900px){.ksjattr{bottom:auto;top:8px;right:auto;left:50%;transform:translateX(-50%)}}
