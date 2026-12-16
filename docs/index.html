@@ -716,7 +716,10 @@ async function load(){
     .wheelDelta(e => -e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002) * (e.ctrlKey ? 5 : 1))
     // moving the map yourself ends the "current location" mode
     .on('start', e => { vel = [0, 0]; last = null; if (e.sourceEvent) { byUser = true; if (st.me) clearMe(); } })
-    .on('zoom', e => { const t = e.transform; g.attr('transform', t); curK = t.k; placeSel();
+    .on('zoom', e => { let t = e.transform;
+      const w = 1000 * t.k; if (t.x > w) t = d3.zoomIdentity.translate(t.x - w, t.y).scale(t.k);
+      else if (t.x < -w) t = d3.zoomIdentity.translate(t.x + w, t.y).scale(t.k);
+      g.attr('transform', t); curK = t.k; placeSel();
       // remember how fast a one-finger / mouse drag is moving, for the glide after letting go
       const se = e.sourceEvent, now = performance.now();
       if (se && /move/.test(se.type) && last && last.k === t.k && now > last.t) {
