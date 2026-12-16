@@ -578,8 +578,10 @@ async function load(){
   const tiles = () => { const t = d3.zoomTransform(svg.node()), z = Math.max(2, Math.min(18, Math.round(Math.log2(1000 * t.k / 256)))), n = 2 ** z, s = 1000 / n;
     const ms = document.documentElement.dataset.ms || (!window.__msSimple && z >= 7 ? 'ill' : ''), m = TILE[ms];
     tileG.classed('ill', ms === 'ill'); document.documentElement.classList.toggle('ill', ms === 'ill');
-    if (!m) { tileG.selectAll('image, rect').remove(); return; }
+    if (!m) { tiles._k = ''; tileG.selectAll('image, rect').remove(); return; }
     const [x0, y0] = t.invert([0, 0]), [x1, y1] = t.invert([W, H]), out = [];
+    const tkey = [ms, z, Math.floor(x0 / s), Math.floor(y0 / s), Math.floor(x1 / s), Math.floor(y1 / s)].join('/');
+    if (tkey === tiles._k) return; tiles._k = tkey;   // 表示タイルが同じ間は作り直さない
     for (let x = Math.max(0, Math.floor(x0 / s)); x <= Math.min(n - 1, Math.floor(x1 / s)); x++)
       for (let y = Math.max(0, Math.floor(y0 / s)); y <= Math.min(n - 1, Math.floor(y1 / s)); y++) out.push([ms, z, x, y]);
     tileG.selectAll('image').data(out, d => d.join('/')).join(
@@ -683,7 +685,7 @@ async function load(){
   const landP = g.selectAll('.land path').attr('stroke-width', .6), jpP = g.selectAll('.jp path');
   pins.attr('stroke-width', .9);
   let lastK = 0, lastBand = '';
-  const scale = k => { if (k === lastK) return; lastK = k;
+  const scale = k => { if (lastK && Math.abs(k / lastK - 1) < .04) return; lastK = k;   // ピン2,061個の大きさ更新は縮尺が少し変わるごとに（毎フレームだと重い）
     pins.attr('r', Math.min(7, 3.2 + Math.log2(Math.max(1, k / k0)) * 0.6) / k);
     me.select('.dot').attr('r', 6 / k); me.select('.halo').attr('r', 16 / k);
     const band = [k > k0*3, k > k0*2, k > k0*0.9].join();
