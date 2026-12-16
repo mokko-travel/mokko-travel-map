@@ -1,0 +1,65 @@
+# Checks the blog and YouTube for new posts, adds them to the map, and publishes the site.
+# Runs every day 9:00 (Japan time), and whenever you press "Run workflow" on the Actions tab.
+name: 旅マップを更新
+
+on:
+  schedule:
+    - cron: '0 0 * * *'       # every day 00:00 UTC = 09:00 JST
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: travel-map
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 新しい記事と動画を追加
+        run: python3 scripts/update.py
+        continue-on-error: true   # ブログに一時的に断られても、ほかの更新は続ける
+      - name: 新しい場所を英語・韓国語・中国語に翻訳
+        run: python3 scripts/translate_new.py
+        continue-on-error: true
+      - name: ブログ記事のページを作る（初回は全記事で30分ほど、2回目からは新しい記事だけ）
+        run: python3 scripts/make_blog.py docs
+        continue-on-error: true
+        timeout-minutes: 120
+      - name: 変更を保存
+        run: |
+          git config user.name "travel-map-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs scripts data
+          if git diff --cached --quiet; then
+            echo "新しい記事・動画はありませんでした"
+          else
+            git commit -m "新しい記事・動画を地図とブログページに追加"
+            git push
+          fi
+
+  deploy:
+    needs: update
+    if: always() && (needs.update.result == 'success' || needs.update.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4
