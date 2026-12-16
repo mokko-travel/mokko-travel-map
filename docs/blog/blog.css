@@ -1,0 +1,123 @@
+/* 旅の記録（ブログ記事ページ）の見た目 */
+:root{--bg:#f7f4ee;--paper:#fff;--ink:#2b2724;--mute:#857c72;--line:#e7e1d7;--deep:#4a5a62;--accent:#b8553a;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.8 "Zen Kaku Gothic New",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+
+/* ヘッダー */
+.bh{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px;padding:0 clamp(16px,3vw,40px);background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font:400 15px "EB Garamond",serif;letter-spacing:.25em;text-decoration:none;white-space:nowrap}
+.logo small{font:300 10px Jost;letter-spacing:.2em;color:var(--mute);margin-left:10px}
+.bh nav{display:flex;gap:4px}
+.bh nav a{font:500 12px "Zen Kaku Gothic New";letter-spacing:.12em;text-decoration:none;padding:8px 12px;border-radius:999px}
+.bh nav a:hover{background:#f1ede6}
+.bh nav a.cta{background:var(--deep);color:#fff}
+@media(max-width:640px){.logo small{display:none}.logo{font-size:13px;letter-spacing:.14em}.bh nav a{padding:8px 8px;font-size:11px;letter-spacing:.04em}.bh nav a.cta{display:none}}
+
+/* 表紙 */
+.cover{position:relative;min-height:min(72vh,640px);display:flex;align-items:flex-end;background:#3b4148 center/cover no-repeat;color:#fff}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.62) 100%)}
+.cv{position:relative;width:min(1120px,100%);margin:0 auto;padding:0 clamp(18px,4vw,40px) clamp(28px,5vw,56px)}
+.cover h1{margin:12px 0 0;font:700 clamp(26px,4.4vw,48px)/1.35 "Shippori Mincho",serif;letter-spacing:.06em;text-shadow:0 2px 18px rgba(0,0,0,.35);max-width:880px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0;font:400 13px/1.4 Jost,"Zen Kaku Gothic New",sans-serif;letter-spacing:.08em}
+.meta .cat{background:var(--accent);color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:.12em}
+
+/* 本文と横の情報 */
+.wrap{width:min(1120px,100%);margin:0 auto;padding:clamp(32px,5vw,64px) clamp(18px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(32px,5vw,64px);align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.body{max-width:680px;font-size:17px;line-height:2.05;letter-spacing:.04em}
+.body p{margin:0 0 1.5em}
+.body h2{font:700 clamp(20px,2.6vw,26px)/1.5 "Shippori Mincho",serif;letter-spacing:.08em;margin:2.2em 0 .9em;padding-bottom:.4em;border-bottom:1px solid var(--line)}
+.body h2:first-child{margin-top:0}
+.body a{color:var(--accent);text-underline-offset:3px}
+.photos{margin:28px 0 30px;display:grid;gap:8px}
+.photos img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:zoom-in;background:#ece6dc}
+.photos.two{grid-template-columns:1fr 1fr}
+.photos.two img{aspect-ratio:4/5}
+.photos.many{grid-template-columns:1fr 1fr}
+.photos.many img:first-child{grid-column:1/-1;aspect-ratio:auto}
+.photos.many img:not(:first-child){aspect-ratio:1}
+@media(min-width:901px){.photos.one img{border-radius:12px}}
+.src{margin-top:3em!important;padding-top:1.2em;border-top:1px solid var(--line);font-size:13px;color:var(--mute);line-height:1.8}
+
+.side{display:grid;gap:22px;position:sticky;top:84px}
+@media(max-width:900px){.side{position:static}}
+.place,.vids{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.kicker{margin:0 0 6px;font:500 11px Jost,"Zen Kaku Gothic New";letter-spacing:.22em;color:var(--accent)}
+.place h3{margin:0;font:700 20px/1.4 "Shippori Mincho",serif;letter-spacing:.06em}
+.where{margin:2px 0 14px;font-size:13px;color:var(--mute)}
+.mini{position:relative;display:block;height:190px;border-radius:12px;overflow:hidden;background:#e8eef0}
+.mini .tiles{position:absolute;width:768px;display:grid;grid-template-columns:repeat(3,256px)}
+.mini .tiles img{width:256px;height:256px}
+.mini .pin{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-18px 0 0 -9px;background:var(--accent);border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.mini .attr{position:absolute;right:6px;bottom:4px;font-size:9px;background:rgba(255,255,255,.85);padding:0 5px;border-radius:3px;color:#333}
+.place dl{margin:14px 0 16px;font-size:13px;line-height:1.6}
+.place dl div{display:grid;grid-template-columns:5.5em 1fr;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.place dt{color:var(--mute)}.place dd{margin:0}
+.btn{display:block;text-align:center;text-decoration:none;background:var(--ink);color:#fff;border-radius:999px;padding:11px;font:500 13px "Zen Kaku Gothic New";letter-spacing:.1em;margin-top:8px}
+.btn.line{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{opacity:.85}
+
+/* 動画（押すまで読み込まない） */
+.yt{position:relative;display:block;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;text-decoration:none;margin-top:10px}
+.yt img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt .play{position:absolute;left:50%;top:50%;width:58px;height:40px;margin:-20px 0 0 -29px;background:#e33;border-radius:10px}
+.yt .play::after{content:"";position:absolute;left:23px;top:12px;border-style:solid;border-width:8px 0 8px 14px;border-color:transparent transparent transparent #fff}
+.yt .ytt{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:12px;line-height:1.4;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.ytwrap{margin:28px 0}
+
+/* 近くの記録・前後の記事 */
+.near{width:min(1120px,100%);margin:0 auto;padding:0 clamp(18px,4vw,40px) 40px}
+.sec{font:700 22px "Shippori Mincho",serif;letter-spacing:.08em;margin:0 0 18px}
+.ncs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.ncs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nc{display:grid;gap:4px;text-decoration:none}
+.nc .ph{aspect-ratio:4/3;border-radius:12px;background:#ddd center/cover no-repeat;margin-bottom:6px;transition:transform .3s}
+.nc:hover .ph{transform:scale(1.02)}
+.nc .g{font-size:11px;color:var(--accent);letter-spacing:.1em}
+.nc b{font:700 15px/1.45 "Shippori Mincho",serif}
+.nc small{font-size:12px;color:var(--mute)}
+.pn{width:min(1120px,100%);margin:0 auto;padding:0 clamp(18px,4vw,40px) 56px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pn a{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font:700 14px/1.5 "Shippori Mincho",serif}
+.pn .next{text-align:right}
+.pn small{display:block;font:400 11px Jost,"Zen Kaku Gothic New";letter-spacing:.16em;color:var(--mute);margin-bottom:4px}
+
+/* 一覧ページ */
+.list{width:min(1120px,100%);margin:0 auto;padding:clamp(40px,6vw,80px) clamp(18px,4vw,40px)}
+.lh{text-align:center;margin-bottom:clamp(28px,5vw,56px)}
+.lh h1{margin:0;font:700 clamp(30px,5vw,46px) "Shippori Mincho",serif;letter-spacing:.14em}
+.lh p:last-child{color:var(--mute);margin:8px 0 0;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,32px)}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.card{display:flex;flex-direction:column;text-decoration:none;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(60,40,20,.06);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 1px 0 var(--line),0 16px 40px rgba(60,40,20,.12)}
+.card .ph{aspect-ratio:4/3;background:#ddd center/cover no-repeat}
+.card .tx{display:grid;gap:6px;padding:16px 18px 20px}
+.card .meta{color:var(--mute);font-size:12px}
+.card b{font:700 18px/1.5 "Shippori Mincho",serif;letter-spacing:.04em}
+.card small{color:var(--mute);font-size:12px}
+.card .ex{font-size:13px;line-height:1.75;color:#5d564f;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.bf{background:#2b2724;color:#efe9df;text-align:center;padding:40px 16px;font:400 12px "Zen Kaku Gothic New";letter-spacing:.12em}
+.bf .logo{color:#fff;display:block;margin-bottom:8px}
+.bf p{margin:0;opacity:.75}
+
+/* 写真の拡大表示 */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(10,10,10,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+/* 縦長の写真は画面に収まる高さまで（左右は余白） */
+.photos.one img{width:auto;max-width:100%;max-height:78vh;margin:0 auto;object-fit:contain}
+.photos.many img:first-child{max-height:78vh;object-fit:cover}
+@media(max-width:640px){.bh{gap:8px;padding:0 12px}.bh nav{gap:0}.bh nav a{white-space:nowrap}.bh nav a[href*="youtube"]{display:none}.logo{font-size:12px;letter-spacing:.1em}}
+/* 一覧の検索・絞り込み */
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto 14px;max-width:820px}
+.tools input,.tools select{font:400 15px "Zen Kaku Gothic New",sans-serif;padding:11px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
+.tools input{flex:1 1 280px}
+.tools select{flex:0 1 190px;appearance:none;-webkit-appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23857c72'/%3E%3C/svg%3E") no-repeat right 14px center}
+@media(max-width:560px){.tools select{flex:1 1 40%}}
+.count{text-align:center;color:var(--mute);font-size:13px;margin:0 0 26px}
+.more{display:block;margin:36px auto 0;font:500 14px "Zen Kaku Gothic New";letter-spacing:.1em;padding:13px 40px;border-radius:999px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
