@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABOUT｜mokkoの旅マップ📍</title>
+<script src="i18n.js?v=11"></script>
+<!-- Google Analytics (counts visits on the public site only) -->
+<script>
+if (/github\.io$/.test(location.hostname)) {
+  const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-PKLLYKHV0E'; document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); };
+  gtag('js', new Date()); gtag('config', 'G-PKLLYKHV0E');
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=48">
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">MOKKO'S TRAVEL MAP<small>VIAGGIO ～旅～</small></a>
+  <nav id="gnav">
+    <a href="index.html#map-area">MAP<small class="ns">地図</small></a>
+    <a href="about.html">ABOUT<small class="ns">このサイトについて</small></a>
+    <a href="blog/">JOURNAL<small class="ns">旅の記録（ブログ記事）</small></a>
+    <a href="https://mokkonotabi1955.blog92.fc2.com/" target="_blank" rel="noopener">BLOG<small class="ns">ブログ「Viaggio～旅～」</small></a>
+    <a href="https://www.youtube.com/@mokko7632" target="_blank" rel="noopener">YOUTUBE<small class="ns">mokkoの旅チャンネル</small></a>
+    <a class="cta" href="request.html">ご依頼<small class="ns">旅の計画・お仕事のご依頼</small></a>
+  </nav>
+  <a class="cta hcta" href="request.html">ご依頼</a>
+  <button class="menu" id="menu" aria-label="メニューを開く" aria-expanded="false" aria-controls="gnav"><i></i><i></i><i></i></button>
+</header>
+<script>
+// phones: the ☰ button opens the menu (map, about, blog, YouTube, request)
+(() => { const h = document.querySelector('header'), b = document.getElementById('menu');
+  const set = o => { h.classList.toggle('open', o); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', o ? 'メニューを閉じる' : 'メニューを開く'); };
+  b.addEventListener('click', () => set(!h.classList.contains('open')));
+  h.querySelector('nav').addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  document.addEventListener('click', e => { if (!h.contains(e.target)) set(false); });
+})();
+</script>
+
+<div class="hero small"><div class="eyebrow">MOKKO'S TRAVEL MAP</div><h1>ABOUT</h1></div>
+
+<section class="about" id="about">
+  <div>
+    <h2>ABOUT</h2>
+    <h3>旅の記録を、地図から探す。</h3>
+    <p>ブログ「Viaggio～旅～」の記事と、YouTube「mokkoの旅チャンネル」の動画を読み込み、AIが場所を取り出して地図にまとめました。同じ場所を扱ったブログと動画は、ひとつのピンにまとめています。</p>
+    <p>位置は記事や動画のタイトルから推定しています。お店などは町の中心に置いたものもあるため、正確な場所は各記事でご確認ください。</p>
+    <p><a class="back" href="index.html#map-area">地図にもどる →</a>　<a class="back" href="request.html">旅の計画・お仕事のご依頼 →</a></p>
+    <details id="checks"><summary>確認が必要な場所</summary><ul></ul></details>
+  </div>
+  <div>
+    <h2>GENRE</h2>
+    <div class="bars" id="bars"></div>
+  </div>
+</section>
+
+<footer><span class="logo">MOKKO'S TRAVEL MAP</span>BLOG × YOUTUBE</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GENRES = ['絶景','神社・寺','温泉','グルメ','カフェ','宿','博物館・美術館','花・公園','乗り物','街歩き','買い物','旅日記','その他'];
+fetch('places.json?v=202612160524').then(r => r.json()).then(P => {
+  const cnt = GENRES.map(g => [g, P.filter(p => p.genre === g).length]).filter(x => x[1]).sort((a,b) => b[1]-a[1]);
+  const mx = cnt[0][1];
+  $('#bars').innerHTML = cnt.map(([g,n]) => `<div class="bar"><span>${esc(g)}</span><div><i style="width:${n/mx*100}%"></i></div><span>${n}</span></div>`).join('');
+  const fl = P.filter(p => p.issue || p.flags.some(f => f.includes('km')));
+  $('#checks summary').textContent = `確認が必要な場所（${fl.length}件）`;
+  $('#checks ul').innerHTML = fl.map(p => `<li><a href="index.html#p=${p.id}">${esc(p.name)}</a>：${esc([p.issue, ...p.flags.filter(f => f.includes('km'))].filter(Boolean).join(' / '))}</li>`).join('') || '<li>ありません</li>';
+});
+}
+</script>
+</body>
+</html>

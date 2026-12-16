@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mokkoの旅マップ📍</title>
+<script src="i18n.js?v=11"></script>
+<meta name="description" content="ブログ「Viaggio～旅～」とYouTube「mokkoの旅チャンネル」で紹介した場所を、ひとつの地図に。キーワードやジャンル、都道府県で絞り込み、ピンを押すとブログ記事と動画へのリンクが開きます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="mokkoの旅マップ">
+<meta property="og:description" content="ブログと旅動画で紹介した場所を、ひとつの地図に。">
+<meta property="og:url" content="https://mokko-travel.github.io/mokko-travel-map/">
+<meta property="og:image" content="https://mokko-travel.github.io/mokko-travel-map/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<!-- Google Analytics (counts visits on the public site only) -->
+<script>
+if (/github\.io$/.test(location.hostname)) {
+  const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-PKLLYKHV0E'; document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); };
+  gtag('js', new Date()); gtag('config', 'G-PKLLYKHV0E');
+}
+</script>
+<meta name="claude:search" content="旅ブログとYouTubeの旅動画で紹介した場所を、日本地図と世界地図に並べて検索できる旅マップ。キーワードやジャンル、都道府県で絞り込み、ピンを押すとブログ記事と動画へのリンクが開く。白とグレーを基調にした細身の英字フォントの落ち着いたデザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500&text=mokko%E3%81%AE%E6%97%85%E3%83%9E%E3%83%83%E3%83%97&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="places.json?v=202612160524" as="fetch" crossorigin>
+<link rel="stylesheet" href="style.css?v=48">
+</head>
+<body>
+<!-- opening ("06 ピンが落ちる"): a pin drops, the title shows over a frosted see-through layer, then it fades
+     while the title comes forward. Shown once per visit (per browser tab); a tap skips it. -->
+<div id="op" hidden aria-hidden="true"><div class="op-in">
+  <svg class="op-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+  <p class="op-eb">VIAGGIO ～旅～</p>
+  <h2 class="op-t"><em>mokko</em><span>の旅マップ</span></h2>
+  <i class="op-line"></i>
+  <p class="op-en">MOKKO'S TRAVEL MAP</p>
+</div><i class="op-door l"></i><i class="op-door r"></i></div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search), n = 6;
+  try { if (sessionStorage.getItem('tm-op') && !q.has('op')) return; sessionStorage.setItem('tm-op', '1'); } catch (e) {}
+  const op = document.getElementById('op'), t = op.querySelector('.op-t');
+  op.hidden = false; op.className = 'op' + n; document.documentElement.classList.add('op-on');
+  const hold = +q.get('hold') || (matchMedia('(prefers-reduced-motion:reduce)').matches ? 600 : 1900);
+  const out = () => { op.classList.add('out'); document.documentElement.classList.remove('op-on');
+    setTimeout(() => op.remove(), 1100); };
+  const tm = setTimeout(out, hold);
+  op.addEventListener('click', () => { clearTimeout(tm); out(); });   // tap to skip
+})();
+</script>
+<header>
+  <a class="logo" href="#top">MOKKO'S TRAVEL MAP<small>VIAGGIO ～旅～</small></a>
+  <nav id="gnav">
+    <a href="#map-area">MAP<small class="ns">地図</small></a>
+    <a href="about.html">ABOUT<small class="ns">このサイトについて</small></a>
+    <a href="blog/">JOURNAL<small class="ns">旅の記録（ブログ記事）</small></a>
+    <a href="https://mokkonotabi1955.blog92.fc2.com/" target="_blank" rel="noopener">BLOG<small class="ns">ブログ「Viaggio～旅～」</small></a>
+    <a href="https://www.youtube.com/@mokko7632" target="_blank" rel="noopener">YOUTUBE<small class="ns">mokkoの旅チャンネル</small></a>
+    <a href="#" id="navShare">SHARE<small class="ns">この地図をシェア</small></a>
+    <a class="cta" href="request.html">ご依頼<small class="ns">旅の計画・お仕事のご依頼</small></a>
+  </nav>
+  <a class="cta hcta" href="request.html">ご依頼</a>
+  <button class="menu" id="menu" aria-label="メニューを開く" aria-expanded="false" aria-controls="gnav"><i></i><i></i><i></i></button>
+</header>
+<script>
+// phones: the ☰ button opens the menu (map, about, blog, YouTube, request)
+(() => { const h = document.querySelector('header'), b = document.getElementById('menu');
+  const set = o => { h.classList.toggle('open', o); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', o ? 'メニューを閉じる' : 'メニューを開く'); };
+  b.addEventListener('click', () => set(!h.classList.contains('open')));
+  h.querySelector('nav').addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  document.addEventListener('click', e => { if (!h.contains(e.target)) set(false); });
+})();
+</script>
+
+<div class="hero" id="top">
+  <div class="eyebrow">BLOG × YOUTUBE</div>
+  <h1>TRAVEL MAP</h1>
+  <p>ブログと旅動画で紹介した場所を、ひとつの地図に。</p>
+  <div class="stats" id="stats"></div>
+  <div class="vdate">UPDATED DECEMBER 15, 2026</div>
+  <button class="sharebtn" id="shareBtn" type="button">この地図をシェア</button>
+</div>
+
+<main id="map-area">
+  <div class="mapwrap">
+    <svg id="map" role="img" aria-label="訪れた場所の地図"></svg>
+    <div class="loading" id="loading">LOADING MAP…</div>
+    <div class="mapbar">
+      <button id="vJapan" aria-pressed="true">JAPAN</button>
+      <button id="vWorld" aria-pressed="false">WORLD</button>
+    </div>
+    <div class="pfchip" id="pfchip" hidden></div>
+    <div class="zoom">
+      <button id="zin" aria-label="拡大">＋</button>
+      <button id="zout" aria-label="縮小">－</button>
+      <button id="locate" aria-label="現在地を表示" title="現在地">◎</button>
+      <button id="msbtn" aria-label="地図の見た目" title="地図の見た目" aria-expanded="false" aria-controls="mspop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
+    </div>
+    <a class="gsiattr" href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">出典：国土地理院</a>
+    <div class="mspop" id="mspop" hidden>
+      <div class="flbl">地図の見た目</div>
+      <button data-ms="" aria-pressed="true"><i style="--a:#aad3df;--b:#f2efe9"></i>イラスト</button>
+      <button data-ms="std" aria-pressed="false"><i style="--a:#f5c76b;--b:#f8f6f2"></i>道路地図</button>
+      <button data-ms="pale" aria-pressed="false"><i style="--a:#dfe6ea;--b:#ffffff"></i>淡色地図</button>
+      <button data-ms="photo" aria-pressed="false"><i style="--a:#3e5b3c;--b:#8c9a6b"></i>航空写真</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--both)"></i>ブログ＋動画</span>
+      <span><i style="background:var(--blog)"></i>ブログ</span>
+      <span><i style="background:var(--video)"></i>動画</span>
+      <span><i style="background:var(--road1);border-radius:0;height:3px;vertical-align:3px"></i>高速道路</span>
+      <span><i style="background:var(--road0);border-radius:0;height:3px;vertical-align:3px"></i>主要道路</span>
+    </div>
+    <div class="card" id="card" hidden></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+  <div class="gutter v" id="gV" role="separator" tabindex="0" aria-label="地図とリストの境界。ドラッグか矢印キーで大きさを変えられます。ダブルクリックで元に戻ります"></div>
+  <aside id="sheet" data-s="half">
+    <div class="shead" id="shead">
+      <span class="grip" aria-hidden="true"></span>
+      <div class="sbar">
+        <button class="sbtn" id="sopen" aria-label="検索・絞り込みを開く"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span id="sq">場所・地域・キーワードで検索</span><b id="sbadge" hidden></b></button>
+        <button class="sclr" id="sclr" aria-label="条件をクリア" hidden>×</button>
+      </div>
+      <div class="sinfo"><span><b id="cnt2">0</b>か所</span><select id="sort2" aria-label="並べ替え"><option value="new" selected>新しい順</option>
+          <option value="">おすすめ順</option>
+          <option value="blog">新しいブログ順</option>
+          <option value="yt">新しいYouTube順</option>
+          <option value="old">古い順</option>
+          <option value="name">名前順</option><option value="views">閲覧数順</option>
+          <option value="pref">都道府県順</option>
+          <option value="region">地方順（関東・東北…）</option></select><span id="shint">上に引き出すとリスト</span></div>
+    </div>
+    <div class="filters">
+      <div class="ftop">
+        <button class="sback" id="sback" aria-label="地図に戻る"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="q" type="search" placeholder="場所・地域・キーワードで検索" aria-label="検索">
+        </label>
+        <button class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fbody">絞り込み<b id="fcount" hidden></b><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      <ul class="sugg" id="sugg"></ul>
+      <div class="fbody" id="fbody"><button class="fpeek" id="fpeek" tabindex="-1" aria-hidden="true">タップして開く<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div class="fin">
+      <div class="flbl">地方</div>
+      <div class="row" id="regions"></div>
+      <div class="flbl">ジャンル</div>
+      <div class="row" id="genres"></div>
+      <div class="sel2">
+        <select id="pref" aria-label="都道府県・国"><option value="">すべての地域</option></select>
+        <select id="src" aria-label="情報元">
+          <option value="">ブログ・動画すべて</option>
+          <option value="both">ブログ＋動画あり</option>
+          <option value="blog">ブログのみ</option>
+          <option value="video">動画のみ</option>
+        </select>
+      </div>
+      <div class="sel2">
+        <select id="sort" aria-label="並べ替え"><option value="new" selected>新しい順</option>
+          <option value="">おすすめ順</option>
+          <option value="blog">新しいブログ順</option>
+          <option value="yt">新しいYouTube順</option>
+          <option value="old">古い順</option>
+          <option value="name">名前順</option><option value="views">閲覧数順</option>
+          <option value="pref">都道府県順</option>
+          <option value="region">地方順（関東・東北…）</option></select>
+        <select id="year" aria-label="年"><option value="">すべての年</option></select>
+      </div>
+      <label class="zlrow">場所を押した時の地図
+        <select id="zl" aria-label="場所を押した時の地図の拡大">
+          <option value="near">近くまで拡大</option><option value="mid">ふつう</option><option value="wide">広めに表示</option>
+        </select></label>
+      <div class="flbl">地図の見た目</div>
+      <div class="row" id="mstyle" role="group" aria-label="地図の見た目">
+        <button class="chip" data-ms="" aria-pressed="true"><i style="--a:#aad3df;--b:#f2efe9"></i>イラスト</button>
+        <button class="chip" data-ms="std" aria-pressed="false"><i style="--a:#f5c76b;--b:#f8f6f2"></i>道路地図</button>
+        <button class="chip" data-ms="pale" aria-pressed="false"><i style="--a:#dfe6ea;--b:#ffffff"></i>淡色地図</button>
+        <button class="chip" data-ms="photo" aria-pressed="false"><i style="--a:#3e5b3c;--b:#8c9a6b"></i>航空写真</button>
+      </div>
+      <script>
+      // 地図の見た目（色のパターン）。選んだものは次回も使う
+      (() => { const r = document.getElementById('mstyle'), pop = document.getElementById('mspop'), btn = document.getElementById('msbtn');
+        const set = v => { if (v) document.documentElement.dataset.ms = v; else delete document.documentElement.dataset.ms;
+          document.querySelectorAll('#mstyle [data-ms], #mspop [data-ms]').forEach(c => c.setAttribute('aria-pressed', c.dataset.ms === v)); try { localStorage.setItem('tm-ms', v); } catch (e) {} window.__mapTiles?.(); };
+        let v = 'std'; try { v = localStorage.getItem('tm-ms') ?? 'std'; } catch (e) {}   // 初めての人は道路地図から
+        if (!r.querySelector(`[data-ms="${v}"]`)) v = 'std'; set(v);
+        r.addEventListener('click', e => { const b = e.target.closest('[data-ms]'); if (b) set(b.dataset.ms); });
+        // 地図右上の「見た目」ボタン：押すと5種類の見本が開く
+        const show = o => { pop.hidden = !o; btn.setAttribute('aria-expanded', o); };
+        btn.addEventListener('click', e => { e.stopPropagation(); show(pop.hidden); });
+        pop.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-ms]'); if (b) set(b.dataset.ms); });
+        document.addEventListener('click', () => show(false)); addEventListener('keydown', e => { if (e.key === 'Escape') show(false); }); })();
+      </script>
+      <button class="fclose" id="fclose" type="button">タップして閉じる<svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+      </div></div>
+      <div class="count"><span><b id="cnt">0</b>か所</span><button id="reset">条件をクリア</button></div>
+      <button class="sdone" id="sdone"><b id="cnt3">0</b>か所を地図で見る</button>
+    </div>
+    <div class="gutter h" id="gH" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="絞り込みとリストの境界。ドラッグか矢印キーで高さを変えられます。ダブルクリックで元に戻ります"></div>
+    <div class="areabar" id="areabar" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><b id="aname">この周辺のおすすめ</b><small id="asub"></small></span><button id="areaoff">すべて表示</button><button id="areaundo" hidden>元に戻す</button></div>
+    <ul id="list"></ul>
+  </aside>
+</main>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+// phone: lock the map until it has scrolled fully into view, then it stays at the top
+(() => {
+  const main = document.querySelector('main'), narrow = matchMedia('(max-width:900px)');
+  const upd = () => { const t = document.querySelector('.mapwrap').getBoundingClientRect().top;
+    main.classList.toggle('maplock', narrow.matches && t > 61);
+    if (narrow.matches && scrollY > 10 && t <= 61 && !document.body.classList.contains('herogone')) {
+      document.body.classList.add('herogone'); scrollTo(0, 0); } };
+  addEventListener('scroll', upd, {passive: true}); addEventListener('resize', upd); narrow.addEventListener?.('change', upd); upd();
+  // settle exactly at the map once the hero is mostly scrolled away, so no strip of it remains
+  let snapT;
+  addEventListener('scroll', () => { if (!narrow.matches) return; clearTimeout(snapT);
+    snapT = setTimeout(() => { const t = document.querySelector('.mapwrap').getBoundingClientRect().top;
+      if (scrollY > 10 && t > 61 && t < innerHeight * .55) main.scrollIntoView({behavior: 'smooth'}); }, 140); }, {passive: true});
+  // tapping the locked map brings it up to the top
+  main.addEventListener('click', e => {
+    if (main.classList.contains('maplock') && e.target.closest('.mapwrap') && !e.target.closest('button')) main.scrollIntoView({behavior: 'smooth'});
+  });
+  document.querySelector('.mapwrap').addEventListener('wheel', e => {
+    if (e.target.closest('.card')) return;   // 詳細カードの上ではカード自体をスクロールさせる
+    if (!main.classList.contains('maplock')) e.preventDefault(); }, {passive: false});
+})();
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GENRES = ['絶景','神社・寺','温泉','グルメ','カフェ','宿','博物館・美術館','花・公園','乗り物','街歩き','買い物','旅日記','その他'];
+const JP = new Set(['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県']);
+// [name, lat, lng, major]
+const CITIES = [['札幌',43.0621,141.3544,1],['函館',41.7687,140.7288,1],['旭川',43.7706,142.365,1],['釧路',42.9849,144.3820,1],['帯広',42.9236,143.1966,0],['小樽',43.1907,140.9947,0],['富良野',43.3421,142.3832,0],['青森',40.8244,140.74,1],['盛岡',39.7036,141.1527,1],['仙台',38.2682,140.8694,1],['秋田',39.7186,140.1024,1],['山形',38.2404,140.3633,0],['福島',37.7503,140.4676,0],['新潟',37.9026,139.0232,1],['金沢',36.5613,136.6562,1],['富山',36.6953,137.2113,0],['長野',36.6513,138.181,1],['松本',36.2380,137.9720,0],['水戸',36.3418,140.4468,0],['宇都宮',36.5551,139.8828,0],['日光',36.7198,139.6982,0],['前橋',36.3895,139.0634,0],['さいたま',35.8617,139.6455,0],['千葉',35.6074,140.1065,0],['東京',35.6812,139.7671,1],['横浜',35.4437,139.638,1],['甲府',35.6622,138.5683,0],['静岡',34.9756,138.3828,1],['浜松',34.7108,137.7261,0],['名古屋',35.1815,136.9066,1],['岐阜',35.4233,136.7606,0],['高山',36.1461,137.2522,0],['津',34.7303,136.5086,0],['伊勢',34.4875,136.7091,0],['大津',35.0045,135.8686,0],['京都',35.0116,135.7681,1],['大阪',34.6937,135.5023,1],['神戸',34.6901,135.1955,1],['姫路',34.8151,134.6853,0],['奈良',34.6851,135.8048,1],['和歌山',34.2260,135.1675,0],['鳥取',35.5011,134.2351,0],['松江',35.4723,133.0505,1],['岡山',34.6551,133.9195,1],['広島',34.3853,132.4553,1],['山口',34.1785,131.4737,0],['下関',33.9578,130.9414,0],['徳島',34.0703,134.5548,0],['高松',34.3428,134.0466,1],['松山',33.8392,132.7657,1],['高知',33.5597,133.5311,1],['福岡',33.5904,130.4017,1],['北九州',33.8834,130.8752,0],['佐賀',33.2635,130.3009,0],['長崎',32.7503,129.8779,1],['熊本',32.8031,130.7079,1],['阿蘇',32.9520,131.1213,0],['大分',33.2382,131.6126,0],['別府',33.2846,131.4914,0],['宮崎',31.9077,131.4202,1],['鹿児島',31.5966,130.5571,1],['那覇',26.2124,127.6792,1]];
+const JPL = [...JP];   // regions (地方), in the usual order of the prefectures
+const REG = {北海道: JPL.slice(0,1), 東北: JPL.slice(1,7), 関東: JPL.slice(7,14), 中部: JPL.slice(14,23), 近畿: JPL.slice(23,30),
+  中国: JPL.slice(30,35), 四国: JPL.slice(35,39), '九州・沖縄': JPL.slice(39)};
+const regOf = pref => !pref ? '' : JP.has(pref) ? Object.keys(REG).find(r => REG[r].includes(pref)) : '海外';
+const LBL_SHIFT = {'神奈川県':[0,4],'東京都':[-6,-2],'大阪府':[-2,0],'香川県':[0,-1]};
+const gmap = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(
+  p.kind === 'route' ? `${p.lat},${p.lng}` : [p.gname || p.name, p.addr || [p.pref, p.area].filter(Boolean).join(' ')].join(' '));
+// 旅の記録ページがある記事は、FC2ではなくこのサイトの記事ページを開く
+let MADE = new Set(); fetch('blog/made.json?d=' + new Date().toISOString().slice(0, 10)).then(r => r.ok ? r.json() : []).then(a => MADE = new Set(a)).catch(() => {});
+const src = p => p.posts.length && p.videos.length ? 'both' : p.posts.length ? 'blog' : 'video';
+const color = p => `var(--${src(p)})`;
+const ZL = {near: 40, mid: 14, wide: 5};
+const st = {zl: ZL[localStorage.getItem('tm-zl')] ? localStorage.getItem('tm-zl') : 'near', around:null, region:'', q:'', genre:'', pref:'', src:'', sort:'new', year:'', shown:150, sel:null, view:'japan', me:null};
+const kmTo = p => { const R = 6371, r = Math.PI/180, a = Math.sin((p.lat-st.me[0])*r/2)**2 + Math.cos(st.me[0]*r)*Math.cos(p.lat*r)*Math.sin((p.lng-st.me[1])*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
+let selP = null;
+const placeSel = () => { if (!selP || !selMk) return;
+  const [x, y] = d3.zoomTransform(svg.node()).apply(proj([selP._x, selP._y])); selMk.attr('transform', `translate(${x},${y})`); };
+let P = [], svg, g, proj, zoom, pins, me, selMk, hl, geoPath, prefF = new Map(), ctryF = new Map(), W = 0, H = 0, k0 = 1;
+const CTRY = {マレーシア:'Malaysia',台湾:'Taiwan',イタリア:'Italy',ドイツ:'Germany',クロアチア:'Croatia',インドネシア:'Indonesia',オランダ:'Netherlands',チェコ:'Czechia',ベルギー:'Belgium',フランス:'France',スイス:'Switzerland',オーストリア:'Austria',韓国:'South Korea',デンマーク:'Denmark',スロベニア:'Slovenia',スペイン:'Spain',ベトナム:'Vietnam',カンボジア:'Cambodia',スロバキア:'Slovakia',ハンガリー:'Hungary',ポルトガル:'Portugal',ルクセンブルク:'Luxembourg',サンマリノ:'San Marino','ボスニア・ヘルツェゴビナ':'Bosnia and Herz.',リヒテンシュタイン:'Liechtenstein'};
+// region shown for an approximate place: {feature, label} or {circle km}
+function regionOf(p){
+  if (p.conf === 'low') {
+    const f = prefF.get(p.pref) || ctryF.get(CTRY[p.pref]);
+    if (f) {
+      const all = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates];
+      const big = all.reduce((m, c) => d3.geoArea({type:'Polygon', coordinates:c}) > d3.geoArea({type:'Polygon', coordinates:m}) ? c : m);
+      const polys = all.filter(c => c === big || d3.geoDistance(d3.geoCentroid({type:'Polygon', coordinates:c}), [p.lng, p.lat]) < (JP.has(p.pref) ? 0.05 : 0.25));
+      if (polys.length) return {feature: {type:'Feature', geometry:{type:'MultiPolygon', coordinates:polys}}, label: p.pref};
+    }
+    return {km: 25, label: [p.pref, p.area].filter(Boolean).join(' ')};
+  }
+  if (p.conf === 'mid' && !(p.addr && p.conf === 'high')) return {km: 4, label: p.area || p.pref};
+  return null;
+}
+function showRegion(p){
+  hl.selectAll('*').remove();
+  const r = p && regionOf(p); if (!r) return null;
+  let b;
+  if (r.feature) { hl.append('path').attr('class','hl-area').attr('d', geoPath(r.feature)); b = geoPath.bounds(r.feature); }
+  else { const [x,y] = proj([p.lng, p.lat]), rad = 1000 / (2*Math.PI) * (r.km / 6371) / Math.cos(p.lat * Math.PI / 180);
+    hl.append('circle').attr('class','hl-area').attr('cx', x).attr('cy', y).attr('r', rad); b = [[x-rad, y-rad], [x+rad, y+rad]]; }
+  return b;
+}
+
+function stats(){
+  const nb = new Set(P.flatMap(p => p.posts.map(x => x.n))).size;
+  const nv = new Set(P.flatMap(p => p.videos.map(x => x.id))).size;
+  const np = new Set(P.map(p => p.pref).filter(x => JP.has(x))).size;
+  const no = new Set(P.map(p => p.pref).filter(x => x && !JP.has(x))).size;
+  // visited prefectures / countries, shown when pointing at (or tapping) those two numbers
+  const cnt = new Map(); P.forEach(p => p.pref && cnt.set(p.pref, (cnt.get(p.pref) || 0) + 1));
+  const jpL = [...JP].filter(x => cnt.has(x)), ovL = [...cnt.keys()].filter(x => !JP.has(x)).sort((a,b) => cnt.get(b) - cnt.get(a));
+  const pop = (title, L) => `<div class="spop" role="dialog" aria-label="${title}"><p>${title}<small>押すと地図で表示</small></p><ul>${
+    L.map(x => `<li><button data-pref="${esc(x)}">${esc(x)}<em>${cnt.get(x)}</em></button></li>`).join('')}</ul></div>`;
+  $('#stats').innerHTML = [[P.length,'か所'],[nb,'ブログ記事'],[nv,'動画'],[np,'都道府県', pop('行った都道府県', jpL)],[no,'海外<i class="lg">の国・地域</i>', pop('行った海外の国・地域', ovL)]]
+    .map(([n,l,pp]) => pp ? `<div class="has-pop" tabindex="0"><b>${n.toLocaleString()}</b><span>${l}<i class="caret">▾</i></span>${pp}</div>` : `<div><b>${n.toLocaleString()}</b><span>${l}</span></div>`).join('');
+}
+// tap toggles the list (phones); choosing a place filters the map and list to it
+document.addEventListener('click', e => {
+  const b = e.target.closest('.spop button');
+  if (b) { st.pref = b.dataset.pref; $('#pref').value = st.pref; st.shown = 150; render();
+    document.querySelectorAll('.has-pop.open').forEach(x => x.classList.remove('open')); b.blur();
+    const L = P.filter(p => p.pref === st.pref);
+    if (proj && L.length) { if (!JP.has(st.pref) && st.view === 'japan') setView('world', false); fitPlaces(L); }
+    document.querySelector('main').scrollIntoView({behavior: 'smooth'}); return; }
+  const h = e.target.closest('.has-pop');
+  document.querySelectorAll('.has-pop.open').forEach(x => x !== h && x.classList.remove('open'));
+  if (h && !e.target.closest('.spop')) h.classList.toggle('open');
+});
+
+function controls(){
+  const rc = new Map(); P.forEach(p => { const r = regOf(p.pref); r && rc.set(r, (rc.get(r) || 0) + 1); });
+  $('#regions').innerHTML = [...Object.keys(REG), '海外'].filter(r => rc.has(r))
+    .map(r => `<button class="chip" aria-pressed="false" data-r="${esc(r)}">${esc(r)}</button>`).join('');
+  $('#genres').innerHTML = GENRES.filter(g => P.some(p => p.genre === g))
+    .map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+  const prefs = [...new Set(P.map(p => p.pref).filter(Boolean))];
+  const jp = [...JP].filter(x => prefs.includes(x)), ov = prefs.filter(x => !JP.has(x)).sort((a,b) => a.localeCompare(b,'ja'));
+  const yc = new Map(); P.forEach(p => dates(p).years.forEach(y => yc.set(y, (yc.get(y) || 0) + 1)));
+  $('#year').innerHTML += [...yc].sort((a,b) => b[0].localeCompare(a[0])).map(([y,n]) => `<option value="${y}">${y}年（${n}）</option>`).join('');
+  $('#pref').innerHTML += `<optgroup label="日本">${jp.map(x => `<option>${esc(x)}</option>`).join('')}</optgroup><optgroup label="海外">${ov.map(x => `<option>${esc(x)}</option>`).join('')}</optgroup>`;
+}
+
+// dates: posts[].d / videos[].d are 'YYYY-MM-DD'
+function dates(p){
+  if (p._dt) return p._dt;
+  const b = p.posts.map(x => x.d).filter(Boolean).sort(), v = p.videos.map(x => x.d).filter(Boolean).sort(), all = [...b, ...v].sort();
+  return p._dt = {b: b.at(-1) || '', v: v.at(-1) || '', last: all.at(-1) || '', first: all[0] || '', years: new Set(all.map(d => d.slice(0,4)))};
+}
+const fmt = d => d ? d.replaceAll('-', '.') : '';
+function hay(p){ return p._h ??= [p.name,p.gname,p.addr,p.desc,p.pref,p.area,p.genre,p.tag,...p.posts.map(x=>x.t),...p.videos.map(x=>x.t), window.I18N?.extra(p)].join(' ').toLowerCase(); }
+function filtered(){
+  const q = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return P.filter(p => (!st.genre || p.genre === st.genre) && (!st.pref || p.pref === st.pref) && (!st.region || regOf(p.pref) === st.region) && (!st.src || src(p) === st.src) && (!st.year || dates(p).years.has(st.year)) && q.every(w => hay(p).includes(w)));
+}
+
+// tapping a place (or an empty spot on the zoomed-in map) switches the list to the recommended places around it
+const dist = (a, b) => { const r = Math.PI/180, x = Math.sin((b.lat-a.lat)*r/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;
+  return 2 * 6371 * Math.asin(Math.sqrt(x)); };
+const rec = (a,b) => ((a.genre === '旅日記') - (b.genre === '旅日記'))   // spots first, day-by-day travel diaries after
+  || (b.posts.length+b.videos.length)-(a.posts.length+a.videos.length) || (dates(b).last||'').localeCompare(dates(a).last||'');
+function aroundOf(F){   // within 10 km, widened until there are a few places to suggest
+  const c = st.around; F.forEach(p => p._ak = dist(c, p));
+  let r = 10; while (r < 80 && F.filter(p => p._ak <= r).length < 8) r *= 2;
+  c.r = r; return F.filter(p => p._ak <= r);
+}
+function render(){
+  const F0 = filtered(), F = st.around ? aroundOf(F0) : F0;
+  $('#cnt').textContent = F.length.toLocaleString();
+  $('#areabar').hidden = !st.around && !window._areaSaved;
+  $('#areaoff').hidden = !st.around; $('#areaundo').hidden = !window._areaSaved;
+  if (st.around) { $('#aname').textContent = `${st.around.label}の周辺のおすすめ`; $('#asub').textContent = `半径${st.around.r}km`; }
+  $('#cnt2').textContent = $('#cnt3').textContent = F.length.toLocaleString();
+  $('#shint').textContent = st.around ? `📍 ${st.around.label}の周辺のおすすめ` : '上に引き出すとリスト';
+  $('#shint').classList.toggle('on', !!st.around); if (st.around) st.around.n = F.length;
+  const tags = [st.q.trim(), st.region, st.pref, st.genre, st.year && st.year + '年'].filter(Boolean);
+  $('#sq').textContent = tags.join('・') || '場所・地域・キーワードで検索';
+  $('#sopen').classList.toggle('has', tags.length > 0); $('#sclr').hidden = !tags.length && !st.around;
+  document.querySelectorAll('#regions .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.r === st.region));
+  const nf = [st.genre, st.pref, st.src, st.sort !== 'new', st.year].filter(Boolean).length;
+  $('#fcount').hidden = !nf; $('#fcount').textContent = nf; $('#sbadge').hidden = !nf; $('#sbadge').textContent = nf;
+  const ids = visIds = new Set(F0.map(p => p.id));   // pins: everything that matches, even outside the view
+  if (pins) pins.attr('display', p => ids.has(p.id) ? null : 'none');
+  labels();
+  if (st.me) F.forEach(p => p._km = kmTo(p));
+  const by = {
+    new: p => dates(p).last, blog: p => dates(p).b, yt: p => dates(p).v, old: p => dates(p).first };
+  const key = by[st.sort];
+  const prefIdx = p => { const i = JPL.indexOf(p.pref); return i < 0 ? 99 : i; };
+  const regIdx = p => { const ks = Object.keys(REG); const i = ks.findIndex(k => REG[k].includes(p.pref)); return i < 0 ? 99 : i; };
+  const extra = {
+    name: (a,b) => a.name.localeCompare(b.name, 'ja'),
+    views: (a,b) => (b.views||0) - (a.views||0),
+    pref: (a,b) => prefIdx(a) - prefIdx(b) || a.name.localeCompare(b.name, 'ja'),
+    region: (a,b) => regIdx(a) - regIdx(b) || prefIdx(a) - prefIdx(b) || a.name.localeCompare(b.name, 'ja') };
+  const L = st.me && st.near ? F.slice().sort((a,b) => a._km - b._km)
+    : st.around ? F.slice().sort((a,b) => (b.id === st.around.id) - (a.id === st.around.id) || rec(a,b))
+    : extra[st.sort] ? F.slice().sort(extra[st.sort])
+    : key ? F.slice().sort((a,b) => { const x = key(a), y = key(b);
+        if (!x !== !y) return x ? -1 : 1;                       // places without that kind of date go last
+        return st.sort === 'old' ? x.localeCompare(y) : y.localeCompare(x); })
+    : F.slice().sort((a,b) => (b.posts.length+b.videos.length)-(a.posts.length+a.videos.length) || (b.posts[0]?.n||0)-(a.posts[0]?.n||0));
+  const shownDate = p => fmt(key ? key(p) : dates(p).last);
+  const km = p => p._km < 10 ? p._km.toFixed(1) : Math.round(p._km).toLocaleString();
+  const grp = st.sort === 'region' || st.sort === 'pref';
+  const gname = p => st.sort === 'region' ? (Object.keys(REG).find(k => REG[k].includes(p.pref)) || '海外') : (p.pref || 'その他');
+  const gcount = {}; if (grp) L.forEach(p => gcount[gname(p)] = (gcount[gname(p)] || 0) + 1);
+  let lastG = null;
+  $('#list').innerHTML = L.slice(0, grp ? L.length : st.shown).map(p => {
+      const g = grp ? gname(p) : null;
+      const head = grp && g !== lastG ? `<li class="ghead"><button data-group="${esc(g)}">${esc(g)}<span>${gcount[g]}か所</span><i>${st.openG === g ? '▾' : '▸'}</i></button></li>` : '';
+      lastG = g;
+      if (grp && st.openG !== g) return head;
+      return head + `<li><button data-id="${p.id}" class="${p.id===st.sel?'on':''}">
+      <span class="bar" style="background:${color(p)}"></span>
+      <span class="body"><span class="nm">${esc(p.name)}</span>
+        <span class="meta"><span class="gtag">${esc(p.genre)}</span><span>${esc([p.pref,p.area].filter(Boolean).join(' '))}</span>${shownDate(p) ? `<span class="dt">${shownDate(p)}</span>` : ''}${st.around ? `<span class="km">${p.id === st.around.id ? 'ここ' : p._ak < 1 ? 'すぐ近く' : p._ak.toFixed(p._ak < 10 ? 1 : 0) + 'km'}</span>` : st.me ? `<span class="km">${km(p)}km</span>` : ''}</span></span>
+      <span class="bd">${p.posts.length ? `<span class="b">BLOG ${p.posts.length}</span>` : ''}${p.videos.length ? `<span class="v">▶ ${p.videos.length}</span>` : ''}</span>
+    </button></li>`; }).join('')
+    + (!grp && L.length > st.shown ? `<li class="more"><button id="more">MORE（残り${L.length-st.shown}か所）</button></li>` : '')
+    + (L.length ? '' : '<li class="empty">条件に合う場所が見つかりませんでした</li>');
+}
+
+function open(id, fly){
+  const p = P[id]; st.sel = id;
+  st.around = {lat: p.lat, lng: p.lng, label: p.name, id, type: 'place'}; st.shown = 150; render(); $('#list').scrollTop = 0;
+  if (narrow()) { if (!sheetPrev) sheetPrev = $('#sheet').dataset.s; sheet('peek'); }
+  pins?.classed('sel', d => d.id === id).filter(d => d.id === id).raise();
+  if (selMk && proj) { selP = p; placeSel(); selMk.attr('display', null); }
+  const rg = regionOf(p);
+  const conf = p.addr && p.conf === 'high' ? '位置：住所から確認' : p.conf === 'high' ? '位置：正確'
+    : p.conf === 'mid' ? '位置：町の中心付近（円の範囲）' : `位置：${rg?.feature ? esc(rg.label) + 'のどこか（色の範囲）' : 'おおよそ（円の範囲）'}`;
+  const imgs = ((window._imgs || {})[p.id] || p.imgs || []).filter(u => !/\/3f7d3d97\.jpg$/.test(u))  // ブログ末尾のQRコードは出さない
+    .sort(() => Math.random() - .5).slice(0, 6);
+  $('#card').innerHTML = `<button class="x" aria-label="閉じる">×</button>
+    ${imgs.length ? `<div class="cardhero">${imgs.map((u,i) => `<img src="${esc(u)}" alt="" class="${i ? '' : 'on'}" loading="${i ? 'lazy' : 'eager'}" onerror="this.remove()">`).join('')}</div>` : ''}
+    <div class="tagline">${esc(p.genre)}${p.tag && p.tag !== p.genre ? '・' + esc(p.tag) : ''}</div>
+    <h2>${esc(p.name)}</h2>
+    <div class="where">${esc([p.pref,p.area].filter(Boolean).join('　'))}　｜　${conf}</div>
+    ${[...p.flags.filter(f => f.includes('km')), p.issue].filter(Boolean).map(f => `<div class="flag">${esc(f)}</div>`).join('')}
+    ${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
+    ${p.addr || p.info ? `<dl class="info">${p.addr ? `<dt>住所</dt><dd>${esc(p.addr)}</dd>` : ''}${(p.info || []).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+    ${p.checked ? `<div class="checked">${esc(p.checked)}${/^https?:\/\//.test(p.src || "") ? `（<a href="${esc(p.src)}" target="_blank" rel="noopener">出典</a>）` : ''}</div>` : ''}
+    <button class="nearby" id="nearby">この周辺のおすすめを見る（${st.around?.n ?? 0}か所）</button>
+    ${p.views ? `<span class="pviews">動画 ${p.views.toLocaleString()}回再生</span>` : ''}<button class="pshare" type="button" data-share="${p.id}">この場所をシェア</button>
+    <a class="gmap" href="${gmap(p)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Googleマップで見る</a>
+    <div class="links">
+      ${p.videos.length ? '<h3>YOUTUBE</h3>' + p.videos.map(v => `<a class="lk v" href="https://www.youtube.com/${v.s ? 'shorts/' : 'watch?v='}${encodeURIComponent(v.id)}" target="_blank" rel="noopener"><span class="ic">${v.s ? 'SHORT' : '▶'}</span><span>${esc(v.t)}${v.d || v.p ? `<small>${v.d ? fmt(v.d) : esc(v.p)}</small>` : ''}</span></a>`).join('') : ''}
+      ${p.posts.length ? '<h3>BLOG</h3>' + p.posts.map(b => `<a class="lk b" href="${MADE.has(b.n) ? `blog/${b.n}.html` : esc(b.u)}"${MADE.has(b.n) ? '' : ' target="_blank" rel="noopener"'}><span class="ic">BLOG</span><span>${esc(b.t)}${b.d ? `<small>${fmt(b.d)}</small>` : ''}</span></a>`).join('') : ''}
+    </div>`;
+  $('#card').hidden = false; $('#card').scrollTop = 0;
+  clearInterval(window._heroT);
+  if (imgs.length > 1) window._heroT = setInterval(() => {
+    const els = [...document.querySelectorAll('.cardhero img')]; if (els.length < 2) return;
+    const i = els.findIndex(e => e.classList.contains('on'));
+    els[i]?.classList.remove('on'); els[(i + 1) % els.length].classList.add('on'); }, 3500);
+  document.querySelectorAll('#list button.on').forEach(b => b.classList.remove('on'));
+  document.querySelector(`#list button[data-id="${id}"]`)?.classList.add('on');
+  const bb = proj ? showRegion(p) : null;
+  if (proj && (fly || (bb && p.conf === 'low'))) {
+    if (!JP.has(p.pref) && st.view === 'japan') setView('world', false);
+    // phones: keep the place in the part of the map above the place card
+    const wide = innerWidth > 900, vis = wide ? H : Math.max(160, H - Math.min(innerHeight * .54, $('#card').offsetHeight + 10)),
+      cx = wide ? Math.max(70, (W - 410) / 2) : W / 2, cy = vis / 2;
+    // how close to zoom in is the visitor's choice (近く / ふつう / 広め), never zooming out from a closer view
+    let [x,y] = proj([p._x, p._y]), k = Math.max(d3.zoomTransform(svg.node()).k, k0 * ZL[st.zl]);
+    if (bb) { // fit the whole region into the visible part of the map
+      const aw = wide ? cx * 2 - 40 : W - 40, ah = vis - 70;
+      const kr = Math.min(aw / (bb[1][0] - bb[0][0]), ah / (bb[1][1] - bb[0][1]));
+      [x, y] = [(bb[0][0] + bb[1][0]) / 2, (bb[0][1] + bb[1][1]) / 2];
+      k = p.conf === 'low' ? Math.min(kr * 0.55, k0 * 12) : Math.min(k, kr * 0.5);
+    }
+    svg.interrupt().transition().duration(900).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity.translate(cx - x*k, cy - y*k).scale(k));
+    if (innerWidth <= 900 && document.querySelector('main').classList.contains('maplock')) document.querySelector('main').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function spread(){
+  const by = d3.group(P, p => p.lat + ',' + p.lng);
+  for (const arr of by.values()) arr.forEach((p, i) => {
+    const r = i ? 0.012 * Math.sqrt(i) : 0, a = i * 2.39996;
+    p._x = p.lng + r * Math.cos(a) / Math.cos(p.lat * Math.PI / 180); p._y = p.lat + r * Math.sin(a);
+  });
+}
+
+function setView(v, anim = true){
+  st.view = v;
+  $('#vJapan').setAttribute('aria-pressed', v === 'japan'); $('#vWorld').setAttribute('aria-pressed', v === 'world');
+  const t = v === 'japan' ? fitT([[123,24],[146,46]]) : fitT(d3.extent(P, p => p.lng).map((x,i) => [x, d3.extent(P, p => p.lat)[i]]));
+  (anim ? svg.interrupt().transition().duration(800).ease(d3.easeCubicInOut) : svg).call(zoom.transform, t);
+}
+function fitPlaces(L){  // zoom so all these places are in view (at least about 1.5° across)
+  let [x0,x1] = d3.extent(L, p => p.lng), [y0,y1] = d3.extent(L, p => p.lat);
+  const m = Math.max(0, 1.5 - (x1 - x0)) / 2, n = Math.max(0, 1.2 - (y1 - y0)) / 2;
+  svg.interrupt().transition().duration(900).ease(d3.easeCubicInOut).call(zoom.transform, fitT([[x0-m, y0-n], [x1+m, y1+n]]));
+}
+function fitT([[x0,y0],[x1,y1]]){
+  const a = proj([x0,y1]), b = proj([x1,y0]), pad = 40, vh = visH();
+  const k = Math.min((W - pad*2) / (b[0]-a[0]), (vh - pad*2) / (b[1]-a[1]));
+  return d3.zoomIdentity.translate(W/2 - k*(a[0]+b[0])/2, vh/2 - k*(a[1]+b[1])/2).scale(k);
+}
+
+async function load(){
+  const get = async u => { for (let i = 0; i < 3; i++) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {} await new Promise(r => setTimeout(r, 800)); }
+    document.getElementById('loading').textContent = '読み込みに失敗しました。通信環境を確認して開き直してください'; throw new Error(u); };
+  const [places, jp, world, roads] = await Promise.all(['places.json?v=202612160524','japan.json','world.json','roads.json'].map(get).concat(window.I18N?.ready));
+  P = places; spread(); stats(); controls(); render();
+  fetch('imgs.json').then(r => r.json()).then(d => { window._imgs = d; if (st.sel != null && !$('#card').hidden) open(st.sel, true); }).catch(() => {});
+  fetch('views.json').then(r => r.json()).then(d => { P.forEach(p => p.views = p.videos.reduce((s, v) => s + (d[v.id] || 0), 0));
+    if (st.sort === 'views') render(); if (st.sel != null && !$('#card').hidden) open(st.sel, true); }).catch(() => {});
+  svg = d3.select('#map'); const box = svg.node().getBoundingClientRect(); W = box.width; H = box.height;
+  proj = d3.geoMercator().scale(1000 / (2*Math.PI)).translate([500, 500]);
+  const path = geoPath = d3.geoPath(proj);
+  g = svg.append('g');
+  const land = topojson.feature(world, world.objects.countries).features.filter(f => f.id !== '392');
+  g.append('g').attr('class','land').selectAll('path').data(land).join('path').attr('d', path);
+  const prefs = topojson.feature(jp, jp.objects.japan).features;
+  prefs.forEach(f => prefF.set(f.properties.nam_ja, f));
+  topojson.feature(world, world.objects.countries).features.forEach(f => ctryF.set(f.properties.name, f));
+  g.append('g').attr('class','jp').selectAll('path').data(prefs).join('path').attr('d', path);
+  const tileG = g.append('g').attr('class','tiles');   // 国土地理院の地図画像（道路地図・淡色地図・航空写真）
+  const line = d3.line(c => proj(c)[0], c => proj(c)[1]);
+  const rd = g.append('g').attr('class','roads');
+  const rMin = rd.append('path').attr('class','r0').attr('d', roads.filter(r => !r[0]).map(r => line(r[1])).join(''));
+  const rMaj = rd.append('path').attr('class','r1').attr('d', roads.filter(r => r[0]).map(r => line(r[1])).join(''));
+  hl = g.append('g').attr('class','hl');
+  const lab = g.append('g').attr('class','labels');
+  const pfl = lab.append('g').selectAll('text').data(prefs).join('text').attr('class','pf')
+    .text(f => f.properties.nam_ja.replace(/[都府県]$/, ''))
+    .each(function(f){
+      const polys = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates];
+      const big = polys.map(c => ({type:'Polygon', coordinates:c})).sort((a,b) => path.area(b) - path.area(a))[0];
+      const [x,y] = path.centroid(big); const o = LBL_SHIFT[f.properties.nam_ja] || [0,0];
+      this.setAttribute('x', x + o[0]); this.setAttribute('y', y + o[1]);
+    });
+  const cg = lab.append('g').selectAll('g').data(CITIES).join('g').attr('class','city')
+    .attr('transform', c => `translate(${proj([c[2], c[1]])})`);
+  cg.append('circle').attr('class','ct-dot');
+  cg.append('text').attr('class','ct').text(c => c[0]);
+  pins = g.append('g').attr('class','pins').selectAll('circle')
+    .data(P.slice().sort((a,b) => ({blog:0,video:1,both:2})[src(a)] - ({blog:0,video:1,both:2})[src(b)]))
+    .join('circle').attr('cx', p => proj([p._x,p._y])[0]).attr('cy', p => proj([p._x,p._y])[1]).attr('fill', color)
+    .on('click', (e, p) => open(p.id, true));
+  pins.append('title').text(p => p.name);
+  // names on the zoomed-in map: towns (from the places' own 市町村) and, closer in, the places themselves.
+  // Picked on each zoom/move so they never overlap; font size follows the zoom like the other labels.
+  const lblG = g.append('g').attr('class','labels nm');
+  const cityNames = CITIES.map(c => c[0]);
+  const towns = (() => { const m = new Map();
+    P.forEach(p => { if (!p.area || !JP.has(p.pref)) return; const key = p.pref + '|' + p.area, [x, y] = proj([p._x, p._y]);
+      const o = m.get(key) || {name: p.area, x: 0, y: 0, n: 0}; o.x += x; o.y += y; o.n++; m.set(key, o); });
+    return [...m.values()].filter(o => !cityNames.some(c => o.name.startsWith(c)))
+      .map(o => ({name: o.name, x: o.x / o.n, y: o.y / o.n, n: o.n, town: true})).sort((a, b) => b.n - a.n); })();
+  // 左上の地名：拡大するほど詳しく（例：北海道 › 道東・十勝 › 帯広市）
+  const HK = [['道央','石狩',43.25,141.45],['道央','後志',42.85,140.65],['道央','空知',43.35,141.95],['道央','胆振',42.55,141.0],['道央','日高',42.4,142.6],
+    ['道南','渡島',41.95,140.5],['道南','檜山',42.1,140.15],['道北','上川',43.9,142.5],['道北','留萌',44.3,141.8],['道北','宗谷',45.1,142.0],
+    ['道東','オホーツク',43.95,143.9],['道東','十勝',42.95,143.2],['道東','釧路',43.2,144.2],['道東','根室',43.5,145.2]];
+  const areaPts = (() => { const m = new Map();
+    P.forEach(p => { if (!p.area || !JP.has(p.pref)) return; const k = p.pref + '|' + p.area, o = m.get(k) || {pref: p.pref, name: p.area, lat: 0, lng: 0, n: 0};
+      o.lat += p.lat; o.lng += p.lng; o.n++; m.set(k, o); });
+    return [...m.values()].map(o => ({...o, lat: o.lat / o.n, lng: o.lng / o.n})); })();
+  const placeChip = () => {
+    const t = d3.zoomTransform(svg.node()), z = t.k / k0, vh = visH(), chip = document.getElementById('pfchip'), T = s => window.I18N ? I18N.t(s) : s;
+    const [x0, y0] = t.invert([0, 0]), [x1, y1] = t.invert([W, vh]), vis = [];
+    prefs.forEach(f => { const b = geoPath.bounds(f); if (b[1][0] > x0 && b[0][0] < x1 && b[1][1] > y0 && b[0][1] < y1) vis.push(f); });
+    if (!(z > 2.5 && vis.length && vis.length <= 2) && !(z > 3.5 && vis.length)) { chip.hidden = true; return; }
+    const c = proj.invert(t.invert([W / 2, vh / 2])), here = vis.find(f => d3.geoContains(f, c));
+    let parts = vis.length <= 2 ? [vis.map(f => T(f.properties.nam_ja)).join('・')] : [];
+    if (here && z > 3.5) {
+      const pf = here.properties.nam_ja; parts = [T(pf)];
+      if (pf === '北海道') { const lc = Math.cos(c[1] * Math.PI / 180), r = HK.reduce((a, h) => { const d = (h[2] - c[1]) ** 2 + ((h[3] - c[0]) * lc) ** 2; return d < a[0] ? [d, h] : a; }, [1e9])[1];
+        parts.push(T(r[0]) + '・' + T(r[1])); }
+      if (z > 6) { const lim = (Math.min(W, vh) * .3 / t.k) ** 2; let best = null, bd = 1e18;
+        areaPts.forEach(a => { if (a.pref !== pf) return; const [ax, ay] = proj([a.lng, a.lat]), [cx, cy] = t.invert([W / 2, vh / 2]), d = (ax - cx) ** 2 + (ay - cy) ** 2; if (d < bd) { bd = d; best = a; } });
+        if (best && bd < lim) parts.push(T(best.name)); } }
+    if (!parts.length) { chip.hidden = true; return; }
+    chip.textContent = parts.join(' › '); chip.hidden = false; };
+  const TILE = {std: ['std', 'png'], pale: ['pale', 'png'], photo: ['seamlessphoto', 'jpg']};
+  TILE.ill = ['pale', 'png'];   // イラストのときは、拡大したら淡色地図をうっすら重ねて道路と地名を見せる
+  const tiles = () => { const t = d3.zoomTransform(svg.node()), z = Math.max(2, Math.min(18, Math.round(Math.log2(1000 * t.k / 256)))), n = 2 ** z, s = 1000 / n;
+    const ms = document.documentElement.dataset.ms || (z >= 7 ? 'ill' : ''), m = TILE[ms];
+    tileG.classed('ill', ms === 'ill'); document.documentElement.classList.toggle('ill', ms === 'ill');
+    if (!m) { tileG.selectAll('image, rect').remove(); return; }
+    const [x0, y0] = t.invert([0, 0]), [x1, y1] = t.invert([W, H]), out = [];
+    for (let x = Math.max(0, Math.floor(x0 / s)); x <= Math.min(n - 1, Math.floor(x1 / s)); x++)
+      for (let y = Math.max(0, Math.floor(y0 / s)); y <= Math.min(n - 1, Math.floor(y1 / s)); y++) out.push([ms, z, x, y]);
+    tileG.selectAll('image').data(out, d => d.join('/')).join(
+      en => en.append('image').attr('preserveAspectRatio', 'none')
+        .attr('href', d => `https://cyberjapandata.gsi.go.jp/xyz/${m[0]}/${d[1]}/${d[2]}/${d[3]}.${m[1]}`)
+        .attr('x', d => d[2] * s).attr('y', d => d[3] * s).attr('width', s * 1.004).attr('height', s * 1.004),
+      up => up.interrupt('gone'),
+      // 別の地図・同じ縮尺の画面外はすぐ消す。縮尺が変わった古い画像は、新しい画像が出るまで少し残す
+      ex => ex.each(function (d) { const e = d3.select(this);
+        if (d[0] !== ms || d[1] === z || ms === 'ill') e.remove(); else e.transition('gone').delay(900).duration(0).remove(); }));
+    tileG.selectAll('image').filter(d => d[1] === z).raise();
+    tileG.selectAll('rect.fog').data(ms === 'ill' ? [] : [0]).join('rect').attr('class', 'fog').attr('x', 0).attr('y', 0).attr('width', 1000).attr('height', 1000).raise(); };   // 地図を淡くしてピンを目立たせる幕
+  window.__mapTiles = tiles;
+  labels = () => {
+    placeChip();
+    const t = d3.zoomTransform(svg.node()), z = t.k / k0, fs = 12, boxes = [], out = [];
+    const free = b => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const tryAdd = (d, sx, sy) => {
+      const w = [...d.name].length * fs * .92 + 6, h = fs + 4;
+      const b = d.town ? [sx - w / 2, sy - h + 2, sx + w / 2, sy + 2] : [sx + 7, sy - h / 2, sx + 7 + w, sy + h / 2];
+      if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H || !free(b)) return; boxes.push(b); out.push(d); };
+    // keep clear of the map buttons and the list sheet
+    const mr = svg.node().getBoundingClientRect();
+    document.querySelectorAll('.mapbar, .zoom').forEach(el => { const r = el.getBoundingClientRect(); boxes.push([r.left - mr.left - 4, r.top - mr.top - 4, r.right - mr.left + 4, r.bottom - mr.top + 4]); });
+    if (narrow()) boxes.push([0, visH() - 16, W, H]);
+    CITIES.forEach(c => { if (z <= (c[3] ? 2.2 : 4.5)) return; const [sx, sy] = t.apply(proj([c[2], c[1]])), w = c[0].length * 12 + 6;
+      boxes.push([sx - w / 2, sy - 18, sx + w / 2, sy + 3]); });
+    // the pins themselves count as taken space, so names don't cover them
+    if (z >= 9) {
+      const vis = P.filter(p => visIds.has(p.id)).map(p => { const [x, y] = proj([p._x, p._y]); return {p, x, y, s: t.apply([x, y])}; })
+        .filter(o => o.s[0] > -20 && o.s[0] < W + 20 && o.s[1] > -20 && o.s[1] < H + 20);
+      if (vis.length < 400) {
+        vis.forEach(o => boxes.push([o.s[0] - 5, o.s[1] - 5, o.s[0] + 5, o.s[1] + 5]));
+        vis.sort((a, b) => rec(a.p, b.p)).slice(0, 120).forEach(o => {
+          const nm0 = window.I18N ? I18N.t(o.p.name) : o.p.name, mx = nm0 === o.p.name ? 16 : 26, nm = nm0.length > mx ? nm0.slice(0, mx - 1) + '…' : nm0;
+          if (out.length < 45) tryAdd({name: nm, x: o.x, y: o.y, id: o.p.id}, ...o.s); });
+      }
+    }
+    if (z >= 4.5) towns.forEach(d => { if (out.length < 70) tryAdd(d, ...t.apply([d.x, d.y])); });
+    lblG.selectAll('text').data(out, d => d.name + d.x).join('text')
+      .attr('class', d => d.town ? 'tw' : 'pl').attr('x', d => d.x).attr('y', d => d.y)
+      .attr('dx', d => d.town ? 0 : '.6em').attr('dy', d => d.town ? '-.15em' : '.35em').text(d => d.name);
+  };
+  me = g.append('g').attr('class','me').attr('display','none');
+  // red blinking marker on the selected place
+  // drawn above the map in screen pixels (not inside the zoomed layer) with SVG's own animation:
+  // CSS scale animations inside a zoomed SVG layer jump and flicker on iPhone Safari
+  selMk = svg.append('g').attr('class','selmk').attr('display','none');
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  [0, .8].forEach(d => { const c = selMk.append('circle').attr('class','ring').attr('r', 6);
+    if (!still) { c.append('animate').attr('attributeName','r').attr('values','6;26').attr('dur','1.6s').attr('begin', d + 's').attr('repeatCount','indefinite');
+      c.append('animate').attr('attributeName','opacity').attr('values','.9;0').attr('dur','1.6s').attr('begin', d + 's').attr('repeatCount','indefinite'); } });
+  const core = selMk.append('circle').attr('class','core').attr('r', 7);
+  if (!still) core.append('animate').attr('attributeName','opacity').attr('values','1;.35;1').attr('dur','1s').attr('repeatCount','indefinite');
+  me.append('circle').attr('class','halo'); me.append('circle').attr('class','dot');
+  const landP = g.selectAll('.land path').attr('stroke-width', .6), jpP = g.selectAll('.jp path');
+  pins.attr('stroke-width', .9);
+  let lastK = 0, lastBand = '';
+  const scale = k => { if (k === lastK) return; lastK = k;
+    pins.attr('r', Math.min(7, 3.2 + Math.log2(Math.max(1, k / k0)) * 0.6) / k);
+    me.select('.dot').attr('r', 6 / k); me.select('.halo').attr('r', 16 / k);
+    const band = [k > k0*3, k > k0*2, k > k0*0.9].join();
+    if (band !== lastBand) { lastBand = band;
+      rMaj.attr('stroke-width', k > k0*3 ? 2.6 : 1.7);
+      rMin.attr('stroke-width', k > k0*3 ? 1.6 : 1.1).attr('display', k > k0*0.9 ? null : 'none');
+      jpP.attr('stroke-width', k > k0*2 ? 1.2 : .9); }
+    const z = k / k0;
+    lblG.attr('font-size', 12 / k).attr('stroke-width', 3 / k);
+    pfl.attr('display', z > 1.25 ? null : 'none');
+    pfl.attr('font-size', Math.min(15, 9 + z) / k).attr('stroke-width', 3 / k);
+    cg.attr('display', c => z > (c[3] ? 2.2 : 4.5) ? null : 'none');
+    cg.select('circle').attr('r', 2.2 / k);
+    cg.select('text').attr('font-size', 11.5 / k).attr('y', -5 / k).attr('stroke-width', 3 / k); };
+  let raf = 0, curK = 1, vel = [0, 0], last = null;
+  const mainEl = document.querySelector('main');
+  zoom = d3.zoom().scaleExtent([1.5, 2000])
+    // while the map is still scrolling into view on a phone, touches are left to the page (one finger scrolls it);
+    // a two-finger pinch is handled just below
+    .filter(e => e.type.startsWith('touch') && mainEl.classList.contains('maplock') ? false : (!e.ctrlKey || e.type === 'wheel') && !e.button)
+    .wheelDelta(e => -e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002) * (e.ctrlKey ? 5 : 1))
+    // moving the map yourself ends the "current location" mode
+    .on('start', e => { vel = [0, 0]; last = null; if (e.sourceEvent) { byUser = true; if (st.me) clearMe(); } })
+    .on('zoom', e => { const t = e.transform; g.attr('transform', t); curK = t.k; placeSel();
+      // remember how fast a one-finger / mouse drag is moving, for the glide after letting go
+      const se = e.sourceEvent, now = performance.now();
+      if (se && /move/.test(se.type) && last && last.k === t.k && now > last.t) {
+        const dt = now - last.t; vel = [(t.x - last.x) / dt * .7 + vel[0] * .3, (t.y - last.y) / dt * .7 + vel[1] * .3]; }
+      last = {t: now, x: t.x, y: t.y, k: t.k};
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; scale(curK); tiles(); }); })
+    .on('end', e => {   // glide on after a quick drag, like a map app
+      clearTimeout(lblT); lblT = setTimeout(labels, 60);
+      const se = e.sourceEvent, sp = Math.hypot(vel[0], vel[1]);
+      if (se && /end|up/.test(se.type) && last && performance.now() - last.t < 80 && sp > .35) {
+        const f = Math.min(sp, 4) / sp * 260, k = d3.zoomTransform(svg.node()).k;
+        byUser = true; svg.transition().duration(700).ease(d3.easeCubicOut).call(zoom.translateBy, vel[0] * f / k, vel[1] * f / k); return; }
+      // the map was moved by the visitor: the list follows it ("いま見ている場所の周辺")
+      if (byUser) { byUser = false; clearTimeout(aroundT); aroundT = setTimeout(aroundFromMap, 250); } });
+  k0 = fitT([[123,24],[146,46]]).k;
+  svg.call(zoom).on('dblclick.zoom', null);
+  // pinch on the locked map (phone): zoom around the fingers' midpoint and follow them
+  { let pz = null; const m = svg.node();
+    const info = e => { const r = m.getBoundingClientRect(), [a, b] = e.touches;
+      return {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
+              p: [(a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top]}; };
+    m.addEventListener('touchstart', e => { pz = mainEl.classList.contains('maplock') && e.touches.length === 2 ? info(e) : null; }, {passive: true});
+    m.addEventListener('touchmove', e => {
+      if (!pz || e.touches.length !== 2) return;
+      e.preventDefault(); byUser = true; const n = info(e), k = d3.zoomTransform(m).k;
+      svg.call(zoom.translateBy, (n.p[0] - pz.p[0]) / k, (n.p[1] - pz.p[1]) / k).call(zoom.scaleBy, n.d / pz.d, n.p);
+      pz = n; }, {passive: false});
+    m.addEventListener('touchend', e => { if (e.touches.length < 2) pz = null; });
+  }
+  // map-app touches: double-tap zooms in, double-tap-and-drag zooms smoothly (down = in), a two-finger tap zooms out.
+  // Double-click zooms in with a mouse (shift + double-click zooms out).
+  { const m = svg.node(), wrap = m.parentNode; let tap = null, qz = null, t1 = null, touchedAt = 0;
+    const pt = t => { const r = m.getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; };
+    const zoomAt = (f, p) => (byUser = true, svg.interrupt()).transition().duration(320).ease(d3.easeCubicOut).call(zoom.scaleBy, f, p);
+    wrap.addEventListener('touchstart', e => { touchedAt = Date.now();
+      if (!e.target.closest('#map')) { t1 = null; return; }
+      if (e.touches.length === 1) { const p = pt(e.touches[0]);
+        if (tap && Date.now() - tap.t < 320 && Math.hypot(p[0] - tap.p[0], p[1] - tap.p[1]) < 40) {
+          e.preventDefault(); e.stopPropagation(); svg.interrupt();
+          qz = {y0: e.touches[0].clientY, k: d3.zoomTransform(m).k, p: tap.p, moved: false}; tap = null; return; }
+        t1 = {t: Date.now(), n: 1, s: [p], moved: false};
+      } else if (t1 && e.touches.length === 2) { t1.n = 2; t1.s = [...e.touches].map(pt); }
+    }, {capture: true, passive: false});
+    wrap.addEventListener('touchmove', e => {
+      if (qz) { e.preventDefault(); e.stopPropagation(); const dy = e.touches[0].clientY - qz.y0;
+        if (Math.abs(dy) > 8) qz.moved = true;
+        if (qz.moved) byUser = true, svg.call(zoom.scaleTo, qz.k * Math.exp(dy / 110), qz.p); return; }
+      if (t1 && !t1.moved && [...e.touches].some((t, i) => t1.s[i] && Math.hypot(pt(t)[0] - t1.s[i][0], pt(t)[1] - t1.s[i][1]) > 10)) t1.moved = true;
+    }, {capture: true, passive: false});
+    wrap.addEventListener('touchend', e => {
+      if (qz) { e.stopPropagation(); if (!e.touches.length) { if (!qz.moved) zoomAt(2, qz.p); qz = null; } return; }
+      if (!t1 || e.touches.length) return;
+      const quick = Date.now() - t1.t < 300 && !t1.moved;
+      if (quick && t1.n === 1) tap = {t: Date.now(), p: t1.s[0]};
+      else if (quick && t1.n === 2) { const [a, b] = t1.s; zoomAt(.5, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); }
+      t1 = null;
+    }, {capture: true});
+    svg.on('dblclick.zoom', e => { if (Date.now() - touchedAt > 800) zoomAt(e.shiftKey ? .5 : 2, d3.pointer(e, m)); });
+    // tap on an empty spot: close the place card, or (zoomed in) show the recommended places around that spot
+    svg.on('click.around', e => {
+      if (e.defaultPrevented || e.target.closest('.pins')) return;
+      if (!$('#card').hidden) { closeCard(); return; }
+      const t = d3.zoomTransform(m); if (t.k < k0 * 2.2) return;
+      const [lng, lat] = proj.invert(t.invert(d3.pointer(e, m)));
+      st.around = {lat, lng, label: 'タップした場所', type: 'point'}; st.shown = 150;
+      selP = {_x: lng, _y: lat}; placeSel(); selMk.attr('display', null);
+      render(); $('#list').scrollTop = 0; if (narrow() && $('#sheet').dataset.s === 'peek') sheet('half');
+    });
+  }
+  setView('japan', false);
+  render();
+  $('#loading').remove();
+  const deep = () => { const m = location.hash.match(/^#p=(\d+)$/); if (m && P[+m[1]]) { document.querySelector('.mapwrap').scrollIntoView(); open(+m[1], true); } };
+  addEventListener('hashchange', deep); deep();
+  new ResizeObserver(() => { const b = svg.node().getBoundingClientRect(); W = b.width; H = b.height; }).observe(svg.node());
+}
+
+
+$('#areaoff').addEventListener('click', () => { window._areaSaved = st.around; $('#areaundo').hidden = false; st.around = null; st.shown = 150; if ($('#card').hidden) { selMk?.attr('display','none'); selP = null; } render(); $('#list').scrollTop = 0; });
+$('#areaundo').addEventListener('click', () => { if (!window._areaSaved) return; st.around = window._areaSaved; window._areaSaved = null; $('#areaundo').hidden = true; render(); $('#list').scrollTop = 0; });
+$('#q').addEventListener('input', e => { st.q = e.target.value; st.around = null; st.shown = 150; render(); sugg(); });
+$('#regions').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return;
+  st.region = st.region === b.dataset.r ? '' : b.dataset.r; st.pref = ''; $('#pref').value = ''; st.around = null; st.shown = 150; render();
+  if (st.region && !document.body.classList.contains('sv')) fitResults(); });
+$('#genres').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return;
+  st.genre = st.genre === b.dataset.g ? '' : b.dataset.g;
+  document.querySelectorAll('#genres .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.g === st.genre)); st.shown = 150; render(); });
+$('#pref').addEventListener('change', e => { st.pref = e.target.value; st.region = ''; st.shown = 150; render(); });
+$('#zl').value = st.zl;
+$('#zl').addEventListener('change', e => { st.zl = e.target.value; localStorage.setItem('tm-zl', st.zl); if (st.sel != null) open(st.sel, true); });
+$('#src').addEventListener('change', e => { st.src = e.target.value; st.shown = 150; render(); });
+const setSort = v => { st.sort = v; st.near = false; st.shown = 150; $('#sort').value = v; $('#sort2').value = v; render(); $('#list').scrollTop = 0; };
+$('#sort').addEventListener('change', e => setSort(e.target.value));
+$('#sort2').addEventListener('change', e => setSort(e.target.value));
+$('#year').addEventListener('change', e => { st.year = e.target.value; st.shown = 150; render(); $('#list').scrollTop = 0; });
+$('#reset').addEventListener('click', () => { Object.assign(st, {around:null,region:'',q:'',genre:'',pref:'',src:'',sort:'new',year:'',shown:150}); $('#q').value=''; $('#pref').value=''; $('#src').value=''; $('#sort').value='new'; $('#sort2').value='new'; $('#year').value='';
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', false)); render(); });
+$('#list').addEventListener('click', e => { const gb = e.target.closest('button[data-group]');
+  if (gb) { st.openG = st.openG === gb.dataset.group ? null : gb.dataset.group; render(); return; }
+  if (e.target.id === 'more') { st.shown += 150; render(); return; }
+  const b = e.target.closest('button[data-id]'); if (b) open(+b.dataset.id, true); });
+const closeCard = () => { if (sheetPrev) { sheet(sheetPrev === 'peek' ? 'half' : sheetPrev); sheetPrev = null; } $('#card').hidden = true; st.sel = null; pins?.classed('sel', false); selMk?.attr('display','none'); selP = null; hl?.selectAll('*').remove(); };
+$('#card').addEventListener('click', e => { if (e.target.closest('.x')) closeCard();
+  if (e.target.closest('#nearby')) { sheetPrev = null; closeCard(); sheet('half'); $('#list').scrollTop = 0; } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#card').hidden) closeCard();
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !$('#card').hidden && st.sel != null) moveNear(e.key === 'ArrowRight' ? 1 : -1); });
+const moveNear = dir => { const cur = P[st.sel]; if (!cur) return;
+  const near = P.filter(p => p.id !== cur.id)
+    .map(p => [Math.hypot(p.lat - cur.lat, (p.lng - cur.lng) * Math.cos(cur.lat * Math.PI / 180)), p])
+    .sort((a, b) => a[0] - b[0]).slice(0, 30).map(x => x[1]);
+  if (!near.length) return;
+  window._nearList = window._nearList?.includes(cur.id) ? window._nearList : [cur.id, ...near.map(p => p.id)];
+  const i = window._nearList.indexOf(cur.id);
+  open(window._nearList[(i + dir + window._nearList.length) % window._nearList.length], true); };
+// swipe the card sideways to move through nearby places
+{ let sx = null, sy = null;
+  const card = $('#card');
+  card.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+  card.addEventListener('touchend', e => { if (sx === null || st.sel == null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    moveNear(dx < 0 ? 1 : -1); }, {passive: true}); }
+$('#vJapan').addEventListener('click', () => setView('japan'));
+$('#vWorld').addEventListener('click', () => setView('world'));
+$('#zin').addEventListener('click', () => (byUser = true, svg.interrupt()).transition().duration(350).ease(d3.easeCubicOut).call(zoom.scaleBy, 1.8));
+$('#zout').addEventListener('click', () => (byUser = true, svg.interrupt()).transition().duration(350).ease(d3.easeCubicOut).call(zoom.scaleBy, 1/1.8));
+// ---- phone: list sheet pulled up from the bottom (peek / half / full) and a full-screen search
+const narrow = () => matchMedia('(max-width:900px)').matches;
+const visH = () => narrow() && $('#sheet') ? Math.max(160, H - $('#sheet').offsetHeight + 16) : H;   // map height not covered by the sheet
+let sheetPrev = null, dragged = 0;
+const sheet = s => { const el = $('#sheet'); el.dataset.s = s; el.style.removeProperty('height'); };
+{
+  const el = $('#sheet'), head = $('#shead');
+  head.addEventListener('pointerdown', e => {
+    if (!narrow() || e.button) return;
+    const y0 = e.clientY, h0 = el.offsetHeight, HH = el.parentElement.offsetHeight; let moved = false, lastY = y0, lastT = performance.now(), v = 0;
+    const mv = ev => { const dy = ev.clientY - y0;
+      if (!moved && Math.abs(dy) < 6) return;
+      if (!moved) { moved = true; el.classList.add('drag'); }
+      const now = performance.now(); v = (ev.clientY - lastY) / Math.max(1, now - lastT); lastY = ev.clientY; lastT = now;
+      el.style.height = Math.max(90, Math.min(HH - 30, h0 - dy)) + 'px'; };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      el.classList.remove('drag'); if (!moved) return;
+      dragged = Date.now();
+      const h = el.offsetHeight, stops = {peek: 118, half: HH * .48, full: HH - 46};
+      let s = Object.keys(stops).reduce((a, b) => Math.abs(stops[b] - h) < Math.abs(stops[a] - h) ? b : a);
+      if (v > .45) s = h > stops.half + 30 ? 'half' : 'peek';          // a quick flick down / up goes one step
+      else if (v < -.45) s = h < stops.half - 30 ? 'half' : 'full';
+      sheet(s); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  // a tap on the handle area steps the sheet up; on the search bar it opens the search screen
+  head.addEventListener('click', e => {
+    if (Date.now() - dragged < 400 || e.target.closest('button')) return;
+    sheet({peek: 'half', half: 'full', full: 'peek'}[el.dataset.s]);
+  });
+  // scrolling the half-open list opens it fully; pulling down at the top of the full list lowers it
+  let loweredAt = 0;
+  $('#list').addEventListener('scroll', () => { if (narrow() && el.dataset.s === 'half' && $('#list').scrollTop > 40 && Date.now() - loweredAt > 1500) sheet('full'); }, {passive: true});
+  let ty = null;
+  $('#list').addEventListener('touchstart', e => { ty = $('#list').scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive: true});
+  $('#list').addEventListener('touchmove', e => { if (ty !== null && narrow() && e.touches[0].clientY - ty > 50) { ty = null; loweredAt = Date.now(); sheet(el.dataset.s === 'full' ? 'half' : 'peek'); } }, {passive: true});
+}
+function fitResults(){
+  const L = filtered(); if (!L.length || !proj) return;
+  if (L.some(p => !JP.has(p.pref)) && st.view === 'japan') setView('world', false);
+  else if (L.every(p => JP.has(p.pref)) && st.view === 'world') setView('japan', false);
+  fitPlaces(L);
+}
+// focus right away, inside the tap itself: iPhones only open the keyboard for a focus made during the tap
+const openSearch = () => { document.body.classList.add('sv'); setFilters(true); sugg();
+  document.querySelector('aside .filters').scrollTop = 0; $('#q').focus({preventScroll: true}); };
+const closeSearch = () => { document.body.classList.remove('sv'); $('#q').blur(); if (narrow()) setFilters(false); };
+$('#sopen').addEventListener('click', () => { if (Date.now() - dragged > 400) openSearch(); });
+$('#sback').addEventListener('click', closeSearch);
+$('#sdone').addEventListener('click', () => { closeSearch(); sheet('half'); $('#list').scrollTop = 0;
+  if (st.q || st.region || st.pref || st.genre || st.year || st.src) fitResults(); });
+$('#sclr').addEventListener('click', () => { $('#reset').click(); closeCard(); });
+// suggestions while typing: matching regions first, then matching place names
+function sugg(){
+  const u = $('#sugg'), q = st.q.trim().toLowerCase();
+  if (!q || !document.body.classList.contains('sv')) { u.innerHTML = ''; return; }
+  const cnt = new Map(); P.forEach(p => p.pref && cnt.set(p.pref, (cnt.get(p.pref) || 0) + 1));
+  const prefs = [...cnt.keys()].filter(x => (x + ' ' + (window.I18N?.t(x) || '')).toLowerCase().includes(q)).slice(0, 4);
+  const places = P.filter(p => (p.name + ' ' + (p.gname || '') + ' ' + (window.I18N?.t(p.name) || '')).toLowerCase().includes(q)).sort(rec).slice(0, 8);
+  u.innerHTML = prefs.map(x => `<li><button data-pref="${esc(x)}"><i>地域</i>${esc(x)}<em>${cnt.get(x)}</em></button></li>`).join('')
+    + places.map(p => `<li><button data-id="${p.id}"><i>${esc(p.genre)}</i>${esc(p.name)}<small>${esc(p.pref || '')}</small></button></li>`).join('');
+}
+$('#sugg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pref) { st.pref = b.dataset.pref; $('#pref').value = st.pref; st.region = ''; st.q = ''; $('#q').value = ''; st.around = null; st.shown = 150; render();
+    closeSearch(); sheet('half'); $('#list').scrollTop = 0; fitResults(); }
+  else { closeSearch(); open(+b.dataset.id, true); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('sv')) closeSearch(); });
+// ---- collapsible filters
+// closed: the filters show through faintly under the search box; a tap anywhere on them opens them downward
+const setFilters = open => {
+  $('#ftoggle').setAttribute('aria-expanded', open); $('#fbody').classList.toggle('open', open);
+  document.querySelector('.fin').inert = !open;
+};
+$('#ftoggle').addEventListener('click', () => setFilters($('#ftoggle').getAttribute('aria-expanded') !== 'true'));
+$('#fbody').addEventListener('click', e => { if (!$('#fbody').classList.contains('open')) { e.preventDefault(); e.stopPropagation(); setFilters(true); } }, true);
+$('#fpeek').addEventListener('click', () => setFilters(true));
+$('#fclose').addEventListener('click', e => { e.stopPropagation(); setFilters(false); $('#fbody').scrollTop = 0; });
+setFilters(false);
+// ---- draggable borders: map | list, filters / list (and map / list on phones). Sizes are remembered.
+{
+  const main = $('main'), aside = $('aside'), fin = document.querySelector('.fin');
+  const narrow = () => matchMedia('(max-width:900px)').matches;
+  const saved = JSON.parse(localStorage.getItem('tm-split') || '{}');
+  const apply = () => {
+    if (saved.aw) main.style.setProperty('--aw', saved.aw + 'px');
+    if (saved.mh) main.style.setProperty('--mh', saved.mh + 'px');
+    if (saved.fh < 140) delete saved.fh;  // an old, too-small height would keep the panel from opening
+    if (saved.fh) aside.style.setProperty('--fh', saved.fh + 'px');
+  };
+  const save = () => localStorage.setItem('tm-split', JSON.stringify(saved));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const setters = {
+    gV: (dx, dy, start) => narrow() ? (saved.mh = clamp(start.mh + dy, 160, innerHeight - 260))
+                                    : (saved.aw = clamp(start.aw - dx, 280, Math.min(760, innerWidth - 360))),
+    gH: (dx, dy, start) => { const h = start.fh + dy, open = $('#fbody').classList.contains('open');
+      // drag down past the peek to open, drag up near the search box to close; the open panel is never shorter than 140px
+      if (!open && h > 90) $('#ftoggle').click(); else if (open && h < 70) { $('#ftoggle').click(); return; }
+      saved.fh = clamp(h, 140, 520); }
+  };
+  const startOf = () => ({aw: aside.offsetWidth, mh: document.querySelector('.mapwrap').offsetHeight, fh: $('#fbody').offsetHeight});
+  for (const id of ['gV', 'gH']) {
+    const el = $('#' + id);
+    el.setAttribute('aria-orientation', id === 'gV' && !narrow() ? 'vertical' : 'horizontal');
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('drag'); document.body.classList.add('dragging');
+      const x0 = e.clientX, y0 = e.clientY, start = startOf();
+      const move = ev => { setters[id](ev.clientX - x0, ev.clientY - y0, start); apply(); };
+      const up = () => { el.classList.remove('drag'); document.body.classList.remove('dragging'); save();
+        el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+    el.addEventListener('keydown', e => {
+      const step = e.shiftKey ? 60 : 20, d = {ArrowLeft:[-step,0], ArrowRight:[step,0], ArrowUp:[0,-step], ArrowDown:[0,step]}[e.key];
+      if (!d) return; e.preventDefault(); setters[id](d[0], d[1], startOf()); apply(); save();
+    });
+    el.addEventListener('dblclick', () => {
+      if (id === 'gV') { delete saved.aw; delete saved.mh; main.style.removeProperty('--aw'); main.style.removeProperty('--mh'); }
+      else { delete saved.fh; aside.style.removeProperty('--fh'); }
+      save();
+    });
+  }
+  apply();
+}
+let toastT;
+const toast = (m, ms = 3500) => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); };
+$('#locate').addEventListener('click', () => {
+  const b = $('#locate');
+  if (st.me && b.classList.contains('on')) { st.me = null; st.near = false; b.classList.remove('on'); me.attr('display','none'); render(); toast('現在地の表示をやめました', 2000); return; }
+  if (!navigator.geolocation) { toast('このブラウザでは現在地を取得できません'); return; }
+  toast('現在地を取得しています…', 10000);
+  navigator.geolocation.getCurrentPosition(pos => {
+    const {latitude: la, longitude: lo} = pos.coords; st.me = [la, lo]; st.near = true; b.classList.add('on');
+    const [x,y] = proj([lo, la]); me.attr('display', null).attr('transform', `translate(${x},${y})`);
+    if (!JP_BOX(la, lo) && st.view === 'japan') setView('world', false);
+    const k = Math.max(k0 * 40, d3.zoomTransform(svg.node()).k);
+    svg.interrupt().transition().duration(1000).ease(d3.easeCubicInOut).call(zoom.transform, d3.zoomIdentity.translate(W/2 - x*k, H/2 - y*k).scale(k));
+    st.shown = 150; render();
+    const n = filtered().filter(p => kmTo(p) < 10).length;
+    toast(`現在地を表示しました。リストを近い順に並べています（10km以内に${n}か所）`);
+  }, err => {
+    toast(err.code === 1 ? '位置情報の利用が許可されていません。ブラウザの設定で許可してください' : '現在地を取得できませんでした', 5000);
+  }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000});
+});
+// list follows the map when the visitor moves it (zoomed in); zoomed far out it returns to all places
+let byUser = false, aroundT = 0, lblT = 0, labels = () => {}, visIds = new Set();
+function aroundFromMap(){
+  if (!svg || !$('#card').hidden || document.body.classList.contains('sv')) return;
+  const t = d3.zoomTransform(svg.node());
+  if (t.k < k0 * 2.6) { if (st.around) { st.around = null; if (selP && selP.id == null) { selMk.attr('display','none'); selP = null; } st.shown = 150; render(); } return; }
+  if (st.me) return;
+  const [lng, lat] = proj.invert(t.invert([W / 2, visH() / 2]));
+  if (selP && selP.id == null) { selMk.attr('display','none'); selP = null; }
+  st.around = {lat, lng, label: 'いま見ている場所', type: 'map'}; st.shown = 150; render(); $('#list').scrollTop = 0;
+}
+function clearMe(){ if (!st.me) return; st.me = null; st.near = false; $('#locate').classList.remove('on'); me?.attr('display', 'none'); render(); }
+const JP_BOX = (la, lo) => la > 24 && la < 46 && lo > 122 && lo < 149;
+{ // how far the map section has covered the hero (0 → 1), used to dim the hero as the curtain closes
+  const hero = $('#top'); let tick = 0;
+  const upd = () => { tick = 0; const h = hero.offsetHeight || 1;
+    hero.style.setProperty('--p', Math.min(1, Math.max(0, scrollY / h)).toFixed(3)); };
+  addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(upd); }, {passive: true});
+  addEventListener('resize', upd); upd();
+}
+load().catch(err => { $('#loading').textContent = '地図を読み込めませんでした'; console.error(err); });
+}
+</script>
+<script>
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-share]'); if (!b) return;
+  const url = location.href.split('#')[0] + '#p=' + b.dataset.share;
+  const name = document.querySelector('#card h2')?.textContent || 'mokkoの旅マップ';
+  const data = {title: name + ' | mokkoの旅マップ', text: name + '（mokkoの旅マップ）', url};
+  if (navigator.share) { try { await navigator.share(data); } catch (err) {} return; }
+  try { await navigator.clipboard.writeText(url); alert('リンクをコピーしました'); }
+  catch (err) { prompt('このリンクをコピーしてください', url); }
+});
+document.getElementById('navShare').addEventListener('click', e => { e.preventDefault(); document.getElementById('shareBtn').click(); });
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  const data = {title: 'mokkoの旅マップ', text: 'ブログと旅動画で紹介した場所を、ひとつの地図に。', url: location.href.split('#')[0]};
+  if (navigator.share) { try { await navigator.share(data); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(data.url); alert('リンクをコピーしました'); }
+  catch (e) { prompt('このリンクをコピーしてください', data.url); }
+});
+</script>
+</body>
+</html>

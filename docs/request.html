@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅の計画・お仕事のご依頼｜mokkoの旅マップ📍</title>
+<script src="i18n.js?v=11"></script>
+<!-- Google Analytics (counts visits on the public site only) -->
+<script>
+if (/github\.io$/.test(location.hostname)) {
+  const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-PKLLYKHV0E'; document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); };
+  gtag('js', new Date()); gtag('config', 'G-PKLLYKHV0E');
+}
+</script>
+<meta name="description" content="2,000か所以上を旅してきたmokkoが、あなたの旅の計画づくりをお手伝いします。企業・自治体の方からのPR・取材のご相談も受け付けています。">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=48">
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">MOKKO'S TRAVEL MAP<small>VIAGGIO ～旅～</small></a>
+  <nav id="gnav">
+    <a href="index.html#map-area">MAP<small class="ns">地図</small></a>
+    <a href="about.html">ABOUT<small class="ns">このサイトについて</small></a>
+    <a href="blog/">JOURNAL<small class="ns">旅の記録（ブログ記事）</small></a>
+    <a href="https://mokkonotabi1955.blog92.fc2.com/" target="_blank" rel="noopener">BLOG<small class="ns">ブログ「Viaggio～旅～」</small></a>
+    <a href="https://www.youtube.com/@mokko7632" target="_blank" rel="noopener">YOUTUBE<small class="ns">mokkoの旅チャンネル</small></a>
+    <a class="cta" href="request.html">ご依頼<small class="ns">旅の計画・お仕事のご依頼</small></a>
+  </nav>
+  <a class="cta hcta" href="request.html">ご依頼</a>
+  <button class="menu" id="menu" aria-label="メニューを開く" aria-expanded="false" aria-controls="gnav"><i></i><i></i><i></i></button>
+</header>
+<script>
+// phones: the ☰ button opens the menu (map, about, blog, YouTube, request)
+(() => { const h = document.querySelector('header'), b = document.getElementById('menu');
+  const set = o => { h.classList.toggle('open', o); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', o ? 'メニューを閉じる' : 'メニューを開く'); };
+  b.addEventListener('click', () => set(!h.classList.contains('open')));
+  h.querySelector('nav').addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  document.addEventListener('click', e => { if (!h.contains(e.target)) set(false); });
+})();
+</script>
+
+<div class="hero small"><div class="eyebrow">REQUEST</div><h1>旅の計画、お手伝いします。</h1>
+  <p class="lead">国内47都道府県と海外26の国・地域、2,000か所以上を旅して記録してきた経験から、<br class="pc">あなたにぴったりの旅をいっしょに考えます。</p>
+  <div class="rq-jump"><a href="#personal">個人の方</a><a href="#business">企業・自治体の方</a><a href="#form" class="on">ご相談フォーム</a></div>
+</div>
+
+<div class="rq">
+
+<section class="rq-sec" id="personal">
+  <h2>FOR TRAVELERS</h2>
+  <h3>旅に出たいけど、計画は苦手。<br>そんな方へ。</h3>
+  <p>「どこに行けばいい？」「この日数で回れる？」「地元のおいしいお店は？」——行き先選びから日程づくりまで、実際に歩いた旅の記録をもとにご提案します。</p>
+  <div class="rq-grid">
+    <div class="rq-card"><b>01</b><h4>行き先選び</h4><p>季節・日数・好みから、おすすめの行き先をご提案します。</p></div>
+    <div class="rq-card"><b>02</b><h4>ルート・日程づくり</h4><p>移動時間も考えた、無理のない1日ごとの行程表をつくります。</p></div>
+    <div class="rq-card"><b>03</b><h4>立ち寄りスポット</h4><p>絶景・神社・温泉・グルメなど、テーマに合わせて選びます。</p></div>
+    <div class="rq-card"><b>04</b><h4>レンタカー旅の相談</h4><p>国内はもちろん、ヨーロッパのレンタカー旅の経験もお伝えします。</p></div>
+  </div>
+  <h4 class="rq-sub">ご依頼の流れ</h4>
+  <ol class="rq-flow">
+    <li><span>1</span>フォームからご相談</li>
+    <li><span>2</span>メールでくわしくお聞きします</li>
+    <li><span>3</span>お見積り・プランづくり</li>
+    <li><span>4</span>地図つきの旅プランをお届け</li>
+  </ol>
+</section>
+
+<section class="rq-sec alt" id="business">
+  <h2>FOR BUSINESS</h2>
+  <h3>企業・自治体・施設の方へ</h3>
+  <p>ブログとYouTubeで、旅の目線から地域や施設の魅力をお伝えします。まずはお気軽にご相談ください。</p>
+  <ul class="rq-list">
+    <li><b>観光地・施設のPR</b>ブログ記事・YouTube動画での紹介</li>
+    <li><b>取材・タイアップ</b>現地を訪ねてのレポート</li>
+    <li><b>旅行プランの監修</b>モデルコース・ツアー企画へのアドバイス</li>
+    <li><b>その他</b>旅に関わることなら、まずはご相談ください</li>
+  </ul>
+</section>
+
+<section class="rq-sec" id="price">
+  <h2>PRICE</h2>
+  <h3>料金について</h3>
+  <p>ご依頼の内容・日数・範囲によって変わるため、ご相談の内容をうかがってからお見積りをお送りします。お見積りまでは無料です。</p>
+</section>
+
+<section class="rq-sec form" id="form">
+  <h2>CONTACT</h2>
+  <h3>ご相談フォーム</h3>
+  <p class="note" id="notready" hidden>ただいまフォームの準備中です。もうしばらくお待ちください。</p>
+  <form id="rq" novalidate>
+    <fieldset class="who">
+      <legend>ご相談の種類<i>必須</i></legend>
+      <label><input type="radio" name="種類" value="個人（旅行の計画）" checked> 個人の方（旅行の計画）</label>
+      <label><input type="radio" name="種類" value="企業・自治体・施設"> 企業・自治体・施設の方</label>
+    </fieldset>
+
+    <div class="row2">
+      <label>お名前<i>必須</i><input name="お名前" required autocomplete="name"></label>
+      <label class="biz">会社・団体名<i>必須</i><input name="会社・団体名" autocomplete="organization"></label>
+    </div>
+    <div class="row2">
+      <label>メールアドレス<i>必須</i><input type="email" name="email" required autocomplete="email" inputmode="email"></label>
+      <label>電話番号<em>任意</em><input type="tel" name="電話番号" autocomplete="tel" inputmode="tel"></label>
+    </div>
+
+    <div class="trip">
+      <div class="row2">
+        <label>旅行の時期<input name="旅行の時期" placeholder="例：2027年4月ごろ"></label>
+        <label>日数<input name="日数" placeholder="例：2泊3日"></label>
+      </div>
+      <div class="row2">
+        <label>人数・メンバー<input name="人数" placeholder="例：大人2人・子ども1人"></label>
+        <label>出発地<input name="出発地" placeholder="例：東京"></label>
+      </div>
+      <div class="row2">
+        <label>移動手段
+          <select name="移動手段"><option>未定・おまかせ</option><option>車・レンタカー</option><option>電車・バス</option><option>飛行機＋現地移動</option></select></label>
+        <label>ご予算<em>任意</em><input name="ご予算" placeholder="例：1人5万円くらい"></label>
+      </div>
+      <label>行きたい場所・やりたいこと<input name="行きたい場所" placeholder="例：九州で温泉と神社めぐり／まだ決まっていない"></label>
+    </div>
+
+    <div class="biz">
+      <label>ご依頼の内容
+        <select name="ご依頼の内容"><option>観光地・施設のPR</option><option>取材・タイアップ</option><option>旅行プランの監修</option><option>その他</option></select></label>
+    </div>
+
+    <label>ご相談内容<i>必須</i><textarea name="ご相談内容" rows="6" required placeholder="気になっていること、こだわりたいことなど、自由にお書きください。"></textarea></label>
+
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="agree"><input type="checkbox" id="agree" required> いただいた情報は、このご相談へのお返事のためだけに使います。</label>
+    <button type="submit" id="send">送信する</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</section>
+
+</div>
+
+<footer><span class="logo">MOKKO'S TRAVEL MAP</span>BLOG × YOUTUBE</footer>
+
+<script>
+{
+// 送信先：Google Apps Script のウェブアプリ（scripts/form-mail.gs）。作った人のGmailに届き、アドレスはどこにも書かれない。
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxbwBRfetc6ggTrdJQV1dGWMeNMZi0ibq1YXAtD0av9o0_HHhIqpAtaow2C5xkcAd41nA/exec';
+const $ = s => document.querySelector(s), f = $('#rq');
+
+const setWho = () => {
+  const biz = f.querySelector('input[name="種類"]:checked').value.startsWith('企業');
+  f.classList.toggle('is-biz', biz);
+  f.querySelector('input[name="会社・団体名"]').required = biz;
+};
+f.addEventListener('change', e => { if (e.target.name === '種類') setWho(); });
+setWho();
+
+if (!ENDPOINT) { $('#notready').hidden = false; $('#send').disabled = true; }
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#msg'); msg.className = 'msg';
+  if (!f.checkValidity()) { msg.textContent = '必須の項目をご確認ください。'; msg.classList.add('err'); f.reportValidity(); return; }
+  if (!ENDPOINT) return;
+  const biz = f.classList.contains('is-biz'), data = {};
+  for (const el of f.elements) {
+    if (!el.name || el.name === '_honey' && !el.value) continue;
+    if (el.type === 'radio' && !el.checked) continue;
+    if (el.closest('.trip') && biz || el.closest('.biz') && !biz) continue;  // send only the fields for this kind of request
+    if (el.value.trim()) data[el.name] = el.value.trim();
+  }
+  if (window.I18N && I18N.lang !== 'ja') data['言語'] = I18N.langs.find(l => l[0] === I18N.lang)[1];   // the visitor's language
+  data._subject = `【旅マップ】${biz ? '企業' : '旅の計画'}のご相談：${data['お名前']}様`;
+  $('#send').disabled = true; msg.textContent = '送信しています…';
+  try {
+    // text/plain で送ると、Google側に事前確認なしでそのまま届く
+    const r = await fetch(ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(data)});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+    window.gtag?.('event', 'generate_lead', {form_kind: biz ? 'business' : 'personal'});   // counted as an inquiry (no personal details are sent)
+    f.reset(); setWho();
+    msg.textContent = 'ありがとうございます。送信しました。内容を確認して、メールでお返事します。'; msg.classList.add('ok');
+  } catch (err) {
+    msg.textContent = '送信できませんでした。時間をおいて、もう一度お試しください。'; msg.classList.add('err');
+  } finally { $('#send').disabled = false; }
+});
+}
+</script>
+</body>
+</html>
