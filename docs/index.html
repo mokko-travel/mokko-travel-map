@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mokkoの旅マップ📍</title>
-<script src="i18n.js?v=11"></script>
+<script src="i18n.js?v=12"></script>
 <meta name="description" content="ブログ「Viaggio～旅～」とYouTube「mokkoの旅チャンネル」で紹介した場所を、ひとつの地図に。キーワードやジャンル、都道府県で絞り込み、ピンを押すとブログ記事と動画へのリンクが開きます。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="mokkoの旅マップ">
@@ -105,7 +105,8 @@ if (/github\.io$/.test(location.hostname)) {
     <a class="gsiattr" href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">出典：国土地理院</a>
     <div class="mspop" id="mspop" hidden>
       <div class="flbl">地図の見た目</div>
-      <button data-ms="" aria-pressed="true"><i style="--a:#aad3df;--b:#f2efe9"></i>イラスト</button>
+      <button data-ms="simple" aria-pressed="true"><i style="--a:#d7e4e8;--b:#f7f3ea"></i>シンプル</button>
+      <button data-ms="" aria-pressed="false"><i style="--a:#aad3df;--b:#f2efe9"></i>イラスト</button>
       <button data-ms="std" aria-pressed="false"><i style="--a:#f5c76b;--b:#f8f6f2"></i>道路地図</button>
       <button data-ms="pale" aria-pressed="false"><i style="--a:#dfe6ea;--b:#ffffff"></i>淡色地図</button>
       <button data-ms="photo" aria-pressed="false"><i style="--a:#3e5b3c;--b:#8c9a6b"></i>航空写真</button>
@@ -178,7 +179,8 @@ if (/github\.io$/.test(location.hostname)) {
         </select></label>
       <div class="flbl">地図の見た目</div>
       <div class="row" id="mstyle" role="group" aria-label="地図の見た目">
-        <button class="chip" data-ms="" aria-pressed="true"><i style="--a:#aad3df;--b:#f2efe9"></i>イラスト</button>
+        <button class="chip" data-ms="simple" aria-pressed="true"><i style="--a:#d7e4e8;--b:#f7f3ea"></i>シンプル</button>
+        <button class="chip" data-ms="" aria-pressed="false"><i style="--a:#aad3df;--b:#f2efe9"></i>イラスト</button>
         <button class="chip" data-ms="std" aria-pressed="false"><i style="--a:#f5c76b;--b:#f8f6f2"></i>道路地図</button>
         <button class="chip" data-ms="pale" aria-pressed="false"><i style="--a:#dfe6ea;--b:#ffffff"></i>淡色地図</button>
         <button class="chip" data-ms="photo" aria-pressed="false"><i style="--a:#3e5b3c;--b:#8c9a6b"></i>航空写真</button>
@@ -186,10 +188,10 @@ if (/github\.io$/.test(location.hostname)) {
       <script>
       // 地図の見た目（色のパターン）。選んだものは次回も使う
       (() => { const r = document.getElementById('mstyle'), pop = document.getElementById('mspop'), btn = document.getElementById('msbtn');
-        const set = v => { if (v) document.documentElement.dataset.ms = v; else delete document.documentElement.dataset.ms;
-          document.querySelectorAll('#mstyle [data-ms], #mspop [data-ms]').forEach(c => c.setAttribute('aria-pressed', c.dataset.ms === v)); try { localStorage.setItem('tm-ms', v); } catch (e) {} window.__mapTiles?.(); };
-        let v = 'std'; try { v = localStorage.getItem('tm-ms') ?? 'std'; } catch (e) {}   // 初めての人は道路地図から
-        if (!r.querySelector(`[data-ms="${v}"]`)) v = 'std'; set(v);
+        const set = v => { if (v && v !== 'simple') document.documentElement.dataset.ms = v; else delete document.documentElement.dataset.ms; window.__msSimple = v === 'simple';
+          document.querySelectorAll('#mstyle [data-ms], #mspop [data-ms]').forEach(c => c.setAttribute('aria-pressed', c.dataset.ms === v)); try { localStorage.setItem('tm-ms2', v); } catch (e) {} window.__mapTiles?.(); };
+        let v = 'simple'; try { v = localStorage.getItem('tm-ms2') ?? 'simple'; } catch (e) {}   // 初めての人はシンプルな地図から
+        if (!r.querySelector(`[data-ms="${v}"]`)) v = 'simple'; set(v);
         r.addEventListener('click', e => { const b = e.target.closest('[data-ms]'); if (b) set(b.dataset.ms); });
         // 地図右上の「見た目」ボタン：押すと5種類の見本が開く
         const show = o => { pop.hidden = !o; btn.setAttribute('aria-expanded', o); };
@@ -561,7 +563,7 @@ async function load(){
   const TILE = {std: ['std', 'png'], pale: ['pale', 'png'], photo: ['seamlessphoto', 'jpg']};
   TILE.ill = ['pale', 'png'];   // イラストのときは、拡大したら淡色地図をうっすら重ねて道路と地名を見せる
   const tiles = () => { const t = d3.zoomTransform(svg.node()), z = Math.max(2, Math.min(18, Math.round(Math.log2(1000 * t.k / 256)))), n = 2 ** z, s = 1000 / n;
-    const ms = document.documentElement.dataset.ms || (z >= 7 ? 'ill' : ''), m = TILE[ms];
+    const ms = document.documentElement.dataset.ms || (!window.__msSimple && z >= 7 ? 'ill' : ''), m = TILE[ms];
     tileG.classed('ill', ms === 'ill'); document.documentElement.classList.toggle('ill', ms === 'ill');
     if (!m) { tileG.selectAll('image, rect').remove(); return; }
     const [x0, y0] = t.invert([0, 0]), [x1, y1] = t.invert([W, H]), out = [];
