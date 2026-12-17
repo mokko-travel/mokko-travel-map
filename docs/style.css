@@ -537,3 +537,5 @@ body.sv .fclose{display:none!important}
 
 #map{transform:translateZ(0)}
 .munis path{vector-effect:none}
+
+.card h2{padding-right:52px}
