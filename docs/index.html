@@ -497,7 +497,7 @@ function fitT([[x0,y0],[x1,y1]]){
 async function load(){
   const get = async u => { for (let i = 0; i < 3; i++) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {} await new Promise(r => setTimeout(r, 800)); }
     document.getElementById('loading').textContent = '読み込みに失敗しました。通信環境を確認して開き直してください'; throw new Error(u); };
-  const [places, jp, world, roads] = await Promise.all(['places.json?v=202612160524','japan.json','world.json','roads.json'].map(get).concat(window.I18N?.ready));
+  const [places, jp, world, roads] = await Promise.all(['places.json?v=202612160524','japan.json?v=2','world.json?v=2','roads.json'].map(get).concat(window.I18N?.ready));
   P = places; spread(); stats(); controls(); render();
   fetch('imgs.json').then(r => r.json()).then(d => { window._imgs = d; if (st.sel != null && !$('#card').hidden) open(st.sel, true); }).catch(() => {});
   fetch('views.json').then(r => r.json()).then(d => { P.forEach(p => p.views = p.videos.reduce((s, v) => s + (d[v.id] || 0), 0));
@@ -597,7 +597,7 @@ async function load(){
   window.__mapTiles = tiles;
   // 市区町村の境界：必要になったとき（「市町村」の地図、または大きく拡大したとき）に一度だけ読み込む
   let MU = null, muLoading = null;
-  const loadMunis = () => muLoading ??= d3.json('munis.json?v=6').then(tp => {
+  const loadMunis = () => muLoading ??= d3.json('munis.json?v=7').then(tp => {
     const fs = topojson.feature(tp, tp.objects.munis).features;
     // 形の向きが逆だと地球全体を塗ってしまうので、島ごとに確かめて直す
     const fix = pl => d3.geoArea({type: 'Polygon', coordinates: pl}) > 2 * Math.PI ? pl.map(r => r.reverse()) : pl;
