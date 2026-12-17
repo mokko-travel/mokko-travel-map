@@ -597,7 +597,7 @@ async function load(){
   window.__mapTiles = tiles;
   // 市区町村の境界：必要になったとき（「市町村」の地図、または大きく拡大したとき）に一度だけ読み込む
   let MU = null, muLoading = null;
-  const loadMunis = () => muLoading ??= d3.json('munis.json?v=7').then(tp => {
+  const loadMunis = () => muLoading ??= d3.json('munis.json?v=8').then(tp => {
     const fs = topojson.feature(tp, tp.objects.munis).features;
     // 形の向きが逆だと地球全体を塗ってしまうので、島ごとに確かめて直す
     const fix = pl => d3.geoArea({type: 'Polygon', coordinates: pl}) > 2 * Math.PI ? pl.map(r => r.reverse()) : pl;
