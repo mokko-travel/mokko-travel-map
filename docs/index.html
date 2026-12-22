@@ -27,7 +27,7 @@ if (/github\.io$/.test(location.hostname)) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500&text=mokko%E3%81%AE%E6%97%85%E3%83%9E%E3%83%83%E3%83%97&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="preload" href="places.json?v=202612210035" as="fetch" crossorigin>
+<link rel="preload" href="places.json?v=202612220026" as="fetch" crossorigin>
 <link rel="stylesheet" href="style.css?v=61">
 </head>
 <body>
@@ -497,7 +497,7 @@ function fitT([[x0,y0],[x1,y1]]){
 async function load(){
   const get = async u => { for (let i = 0; i < 3; i++) { try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {} await new Promise(r => setTimeout(r, 800)); }
     document.getElementById('loading').textContent = '読み込みに失敗しました。通信環境を確認して開き直してください'; throw new Error(u); };
-  const [places, jp, world, roads] = await Promise.all(['places.json?v=202612210035','japan.json?v=2','world.json?v=2','roads.json'].map(get).concat(window.I18N?.ready));
+  const [places, jp, world, roads] = await Promise.all(['places.json?v=202612220026','japan.json?v=2','world.json?v=2','roads.json'].map(get).concat(window.I18N?.ready));
   P = places; spread(); stats(); controls(); render();
   fetch('imgs.json').then(r => r.json()).then(d => { window._imgs = d; if (st.sel != null && !$('#card').hidden) open(st.sel, true); }).catch(() => {});
   fetch('views.json').then(r => r.json()).then(d => { P.forEach(p => p.views = p.videos.reduce((s, v) => s + (d[v.id] || 0), 0));
