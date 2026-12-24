@@ -1,10 +1,10 @@
 # Checks the blog and YouTube for new posts, adds them to the map, and publishes the site.
-# Runs every day 9:00 (Japan time), and whenever you press "Run workflow" on the Actions tab.
+# Runs every hour (on the hour, Japan time), and whenever you press "Run workflow" on the Actions tab.
 name: 旅マップを更新
 
 on:
   schedule:
-    - cron: '0 0 * * *'       # every day 00:00 UTC = 09:00 JST
+    - cron: '0 * * * *'       # every hour on the hour (UTC and JST minutes match)
   workflow_dispatch:
   push:
     branches: [main]
@@ -22,6 +22,8 @@ jobs:
   update:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    outputs:
+      docs_changed: ${{ steps.save.outputs.docs_changed }}
     steps:
       - uses: actions/checkout@v4
       - name: 新しい記事と動画を追加
@@ -35,10 +37,16 @@ jobs:
         continue-on-error: true
         timeout-minutes: 120
       - name: 変更を保存
+        id: save
         run: |
           git config user.name "travel-map-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs scripts data
+          if git diff --cached --quiet -- docs; then
+            echo "docs_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs_changed=true" >> "$GITHUB_OUTPUT"
+          fi
           if git diff --cached --quiet; then
             echo "新しい記事・動画はありませんでした"
           else
@@ -48,7 +56,7 @@ jobs:
 
   deploy:
     needs: update
-    if: always() && (needs.update.result == 'success' || needs.update.result == 'skipped')
+    if: always() && (needs.update.result == 'skipped' || github.event_name == 'workflow_dispatch' || needs.update.outputs.docs_changed == 'true')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
