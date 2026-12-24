@@ -68,7 +68,7 @@ if (/github\.io$/.test(location.hostname)) {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GENRES = ['絶景','神社・寺','温泉','グルメ','カフェ','宿','博物館・美術館','花・公園','乗り物','街歩き','買い物','旅日記','その他'];
-fetch('places.json?v=202612240026').then(r => r.json()).then(P => {
+fetch('places.json?v=202612240854').then(r => r.json()).then(P => {
   const cnt = GENRES.map(g => [g, P.filter(p => p.genre === g).length]).filter(x => x[1]).sort((a,b) => b[1]-a[1]);
   const mx = cnt[0][1];
   $('#bars').innerHTML = cnt.map(([g,n]) => `<div class="bar"><span>${esc(g)}</span><div><i style="width:${n/mx*100}%"></i></div><span>${n}</span></div>`).join('');
