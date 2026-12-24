@@ -14,7 +14,12 @@ How a place is found, in order:
   1. An address written in the post (住所 / 〒 / a line starting with a prefecture) → exact.
   2. The part of the title in （ ）, e.g. 「ラーメン王来軒　（阿蘇）」 → town centre.
   3. 「旅しよう日本 N日目」 → joined to the place that already has day N.
-Anything that cannot be placed is written to scripts/review.json, never guessed.
+Only an exact address (conf 'high') is published automatically as a new place.
+Anything weaker — a town-centre guess, a prefecture alone, or a name that only
+prefix-matches a municipality (「あまてらす鉄道」→「あま市」のような誤判定) — is
+written to scripts/review.json for a human to confirm first, never guessed.
+Joining a post/video to a place that is already on the map stays automatic,
+and a place marked "manual": true is never moved by this script.
 """
 import html
 import json
@@ -218,6 +223,40 @@ def muni(rest):
     return (m.group(1) + (m.group(2) or '')) if m else rest[:10]
 
 
+# Words that may legitimately follow a municipality name in a facility/place name
+# (高千穂峡, 札幌駅, 阿蘇山 …). A hiragana continuation is not one of these:
+# 「あまてらす鉄道」 must not be read as あま市 + てらす鉄道.
+PLACE_SUFFIXES = ('駅', '峡', '山', '川', '湖', '滝', '岬', '海岸', '温泉', '神社', '寺', '城', '橋', '港',
+                  '空港', '公園', '高原', '牧場', '動物園', '水族館', '美術館', '博物館', '記念館', '資料館',
+                  '道の駅', '鉄道', '列車', 'トロッコ', '展望', '渓谷', '島', '半島', '平野', '盆地', '街道')
+
+
+def match_is_strong(q, title, pref, area, hints):
+    """Is the geocoder result really the place the query names?
+
+    GSI address search happily returns 愛知県あま市 for 「あまてらす鉄道」
+    (あま + てらす…). Accept only when the municipality name itself appears
+    in the query as a whole word-ish unit, or the prefecture in the hints
+    corroborates the result. Prefix-only matches are weak → review.
+    """
+    if not area:
+        return False
+    cores = {area, re.sub(r'(市|区|町|村)$', '', area), area.split('市')[0]}
+    cores = {c for c in cores if len(c) >= 2}
+    if area in q or q in title:
+        return True
+    for core in cores:
+        if q == core:
+            return True
+        if q.startswith(core):
+            rest = q[len(core):]
+            if rest[0] in '・〜~ーーの' or rest.startswith(PLACE_SUFFIXES):
+                return True
+        if core in q and pref and any(h in (pref, pref[:-1]) for h in hints):
+            return True          # 都道府県の裏付けがある
+    return False
+
+
 def locate(name, hints, addr):
     """Returns dict(lat,lng,conf,pref,area) or None."""
     if addr:
@@ -239,11 +278,15 @@ def locate(name, hints, addr):
         if not pref:
             continue
         only_pref = g[2] in PREFS
-        r = {'lat': round(g[0], 5), 'lng': round(g[1], 5), 'conf': 'low' if only_pref else 'mid', 'pref': pref,
-             'area': '' if only_pref else muni(re.sub(rf'^{pref}', '', g[2]))}
-        if not only_pref:
+        area = '' if only_pref else muni(re.sub(rf'^{pref}', '', g[2]))
+        strong = not only_pref and match_is_strong(q, g[2], pref, area, hints)
+        r = {'lat': round(g[0], 5), 'lng': round(g[1], 5),
+             'conf': 'low' if only_pref else 'mid' if strong else 'weak', 'pref': pref, 'area': area}
+        if strong:
             return r
-        fallback = fallback or r          # a prefecture alone: keep looking for a town
+        # a prefecture alone, or a prefix-only match: keep looking, and if
+        # nothing stronger turns up the caller sends it to review.json
+        fallback = fallback or r
     return fallback
 
 
@@ -281,6 +324,15 @@ def main():
     seen_vids = {v['id'] for p in P for v in p['videos']} | set(review['videos'])
     by_day = {p['day']: p for p in P if p.get('day')}
     added = []
+    review_before = json.dumps(review, ensure_ascii=False, sort_keys=True)
+    cache_before = json.dumps(cache, ensure_ascii=False, sort_keys=True)
+
+    def needs_review(kind, key, title, loc):
+        cand = f"候補: {loc['pref']}{loc['area']}（確信度 {loc['conf']}）" if loc else '候補なし'
+        why = ('場所の候補はあるが確信が持てないため、確認してから地図に入れてください。' + cand
+               if loc else '場所を特定できませんでした')
+        review[kind][key] = {'title': title, 'why': why}
+        print('  needs review', key, title, cand)
 
     # ---- blog
     rss = get(f'{BLOG}/?xml')
@@ -307,17 +359,18 @@ def main():
             continue
         info = details(b['text'])
         loc = locate(name, hint, info.get('addr'))
-        if not loc:
-            review['posts'][str(n)] = {'title': b['title'], 'url': b['url'], 'why': '場所を特定できませんでした'}
-            print('  needs review', n, b['title'])
-            continue
-        same = find_same(P, name, loc)
+        same = find_same(P, name, loc) if loc and loc['conf'] in ('high', 'mid') else None
         if same:
             same['posts'].append(post)
             add_imgs(same, b.get('imgs'))
-            if not same.get('addr') and info.get('addr'):
+            if not same.get('addr') and info.get('addr') and not same.get('manual'):
                 same['addr'] = info['addr']
             added.append(f'blog {n} → {same["name"]}')
+            continue
+        if not loc or loc['conf'] != 'high':
+            # 住所で確定したもの以外は、確認してもらってから地図に入れる
+            needs_review('posts', str(n), b['title'], loc)
+            review['posts'][str(n)]['url'] = b['url']
             continue
         genre = genre_of(b['title'], b['cat'])
         pl = new_place(P, name=name, gname=name, genre=genre, kind=kind_of(genre), day=d, posts=[post],
@@ -363,14 +416,14 @@ def main():
             continue
         tags = re.findall(r'[#＃]([^\s#＃]+)', desc)
         loc = locate(name, hint + tags[:1], None)
-        if not loc:
-            review['videos'][vid] = {'title': title, 'why': '場所を特定できませんでした'}
-            print('  needs review', vid, title)
-            continue
-        same = find_same(P, name, loc)
+        same = find_same(P, name, loc) if loc and loc['conf'] in ('high', 'mid') else None
         if same:
             same['videos'].append(v)
             added.append(f'video {vid} → {same["name"]}')
+            continue
+        if not loc or loc['conf'] != 'high':
+            # 動画には住所が無いので、新しい場所は原則として確認待ちになる
+            needs_review('videos', vid, title, loc)
             continue
         genre = genre_of(cat, title)
         first = re.split(r'(?<=[。！!\n])', desc)[0].strip() if desc else ''
@@ -382,19 +435,23 @@ def main():
     if DRY:
         print('(dry run: nothing written)')
         return
-    for p in P:
-        p['posts'].sort(key=lambda x: -x['n'])
-    PLACES.write_text(json.dumps(P, ensure_ascii=False, separators=(',', ':')))
-    REVIEW.write_text(json.dumps(review, ensure_ascii=False, indent=1))
-    CACHE.write_text(json.dumps(cache, ensure_ascii=False))
-    # bump the cache key in the pages so browsers fetch the new data
-    stamp = time.strftime('%Y%m%d%H%M')
-    for page in ('index.html', 'about.html'):
-        f = ROOT / 'docs' / page
-        s = re.sub(r'places\.json\?v=[\w]+', f'places.json?v={stamp}', f.read_text())
-        if added:
+    # 1時間ごとに動くので、変更が無い回は何も書き換えない
+    # （毎回スタンプを更新すると、変更なしでもコミットと公開が走ってしまう）
+    if added:
+        for p in P:
+            p['posts'].sort(key=lambda x: -x['n'])
+        PLACES.write_text(json.dumps(P, ensure_ascii=False, separators=(',', ':')))
+        # bump the cache key in the pages so browsers fetch the new data
+        stamp = time.strftime('%Y%m%d%H%M')
+        for page in ('index.html', 'about.html'):
+            f = ROOT / 'docs' / page
+            s = re.sub(r'places\.json\?v=[\w]+', f'places.json?v={stamp}', f.read_text())
             s = re.sub(r'UPDATED [A-Z]+ \d+, \d{4}', 'UPDATED ' + time.strftime('%B %-d, %Y').upper(), s)
-        f.write_text(s)
+            f.write_text(s)
+    if json.dumps(review, ensure_ascii=False, sort_keys=True) != review_before:
+        REVIEW.write_text(json.dumps(review, ensure_ascii=False, indent=1))
+    if json.dumps(cache, ensure_ascii=False, sort_keys=True) != cache_before:
+        CACHE.write_text(json.dumps(cache, ensure_ascii=False))
 
 
 if __name__ == '__main__':
