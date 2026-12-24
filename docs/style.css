@@ -211,9 +211,13 @@ body.sv .sel2 select{height:46px;font-size:15px}
 body.sv .sdone{display:block;position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));height:54px;border:0;border-radius:27px;background:var(--ink);color:var(--paper);font:500 16px "Zen Kaku Gothic New";cursor:pointer;z-index:81;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .sdone b{font:500 19px Jost;margin-right:2px}
 .sugg{display:block}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:420px;margin-inline:auto}
-.stats b{font-size:clamp(20px,6vw,26px)}
-.stats span{display:block;font-size:10px;letter-spacing:.06em;line-height:1.35;margin-top:5px;white-space:nowrap}
+/* 統計は6項目すべてを横1行に収める（5列だと6項目目の「海外」がはみ出す／折り返す）。
+   375px幅: hero左右padding 12px×2を引いて351px、gap 2px×5を引いて1列約56px。
+   数字18px（5文字で約50px）・ラベル9px（最長「ブログ記事」5文字で45px）が収まる。 */
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;width:100%;max-width:520px;margin-inline:auto}
+.stats>*{min-width:0}
+.stats b{font-size:clamp(15px,4.8vw,20px);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats span{display:block;font-size:clamp(8px,2.4vw,10px);letter-spacing:.02em;line-height:1.35;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stats .lg{display:none}
 section.about{grid-template-columns:minmax(0,1fr)}
 .vdate{display:none}

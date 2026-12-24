@@ -703,8 +703,13 @@ async function load(){
   let raf = 0, curK = 1, vel = [0, 0], last = null;
   const mainEl = document.querySelector('main');
   zoom = d3.zoom().scaleExtent([1.5, 2000])
+    // WORLDでは地図（投影座標で1000×1000）が画面を覆う範囲に収める。
+    // 以前は横位置を1周分（1000*k）で巻き戻していたが、地図は1枚しか描かれていないため、
+    // ヨーロッパ付近を拡大すると巻き戻し先に陸地がなく、全面が海になって消えた。
     .constrain(t => { if (st.view !== 'world') return t; const w = 1000 * t.k;
-      return d3.zoomIdentity.translate(((t.x % w) + w) % w - w / 2, t.y).scale(t.k); })
+      const x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, t.x));
+      const y = w <= H ? (H - w) / 2 : Math.min(0, Math.max(H - w, t.y));
+      return d3.zoomIdentity.translate(x, y).scale(t.k); })
     // while the map is still scrolling into view on a phone, touches are left to the page (one finger scrolls it);
     // a two-finger pinch is handled just below
     .filter(e => e.type.startsWith('touch') && mainEl.classList.contains('maplock') ? false : (!e.ctrlKey || e.type === 'wheel') && !e.button)
